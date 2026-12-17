@@ -128,6 +128,26 @@
   .count{height:260vh}
   .count .stick{position:sticky;top:0;height:100vh;display:grid;place-items:center;overflow:hidden;perspective:1200px}
   .count .center{text-align:center;position:relative;z-index:2}
+  .space{position:absolute;inset:14px;border-radius:36px;overflow:hidden;z-index:0;
+    background:radial-gradient(120% 95% at 50% 50%,#071a17 0%,#040810 55%,#020307 100%);box-shadow:0 40px 120px -40px rgba(20,120,90,.45)}
+  .space .stars{position:absolute;inset:-50%;opacity:.75;animation:starDrift 160s linear infinite;
+    background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 68% 32%,#cfe,transparent),radial-gradient(1.4px 1.4px at 34% 74%,#fff,transparent),
+      radial-gradient(1px 1px at 82% 66%,#fff,transparent),radial-gradient(.9px .9px at 52% 48%,#bff,transparent),radial-gradient(1.1px 1.1px at 6% 88%,#fff,transparent),radial-gradient(.8px .8px at 92% 12%,#dff,transparent);
+    background-size:260px 260px}
+  .space .aurora{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%;mix-blend-mode:screen;will-change:transform}
+  .space .a1{background:conic-gradient(from 0deg,transparent 0deg,rgba(40,255,160,.85) 30deg,rgba(20,200,140,.15) 75deg,transparent 110deg,rgba(80,255,200,.7) 170deg,transparent 215deg,rgba(30,220,150,.75) 280deg,transparent 330deg);
+    filter:blur(48px);opacity:1;animation:auroraSpin 30s linear infinite;-webkit-mask:radial-gradient(circle,transparent 3%,#000 14%,#000 26%,transparent 44%);mask:radial-gradient(circle,transparent 3%,#000 14%,#000 26%,transparent 44%)}
+  .space .a2{background:conic-gradient(from 90deg,transparent 0deg,rgba(0,190,170,.5) 50deg,transparent 120deg,rgba(130,255,170,.35) 200deg,transparent 260deg,rgba(90,140,255,.28) 310deg,transparent 350deg);
+    filter:blur(64px);opacity:.85;animation:auroraSpin 46s linear infinite reverse;-webkit-mask:radial-gradient(circle,#000 6%,#000 20%,transparent 40%);mask:radial-gradient(circle,#000 6%,#000 20%,transparent 40%)}
+  .space .core{position:absolute;left:50%;top:50%;width:46vmin;height:46vmin;margin:-23vmin 0 0 -23vmin;border-radius:50%;
+    background:radial-gradient(circle,rgba(70,255,180,.28),rgba(20,160,120,.08) 45%,transparent 70%);filter:blur(20px);animation:corePulse 7s ease-in-out infinite}
+  @keyframes auroraSpin{to{transform:rotate(360deg)}}
+  @keyframes starDrift{to{transform:rotate(360deg)}}
+  @keyframes corePulse{50%{transform:scale(1.15);opacity:.7}}
+  .count .eyebrow{color:rgba(220,255,240,.72)}
+  .count .big-num{background:linear-gradient(180deg,#ffffff 25%,#7dffc8 85%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 40px rgba(60,255,170,.35))}
+  @media (max-width:900px){.space{inset:8px;border-radius:26px}}
+  @media (prefers-reduced-motion:reduce){.space .aurora,.space .stars,.space .core{animation:none}}
   .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
   .big-num{font-size:clamp(160px,24vw,340px);font-weight:800;letter-spacing:-.06em;line-height:.9;margin:10px 0;
     background:linear-gradient(180deg,#0c0c10 30%,#9a9aa4);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -477,6 +497,7 @@
   <!-- COUNTER -->
   <section class="count" id="count">
     <div class="stick" id="countStick">
+      <div class="space" aria-hidden="true"><div class="stars"></div><div class="aurora a1"></div><div class="aurora a2"></div><div class="core"></div></div>
       <div class="center">
         <div data-i18n="ct.1" class="eyebrow">Years building mobile apps</div>
         <div class="big-num" id="bigNum">0</div>
@@ -909,22 +930,32 @@
       if (flyState === null) flyTo(want, true); else if (want !== flyState) flyTo(want, false);
     }
 
-    // counter
-    const cp = progress(countSec);
-    const yrs = Math.round(ease(Math.min(1, cp*2)) * 5); bigNum.textContent = yrs + (yrs === 5 ? '+' : '');
-    const rx = Math.min(innerWidth*.42, 620), ry = innerHeight*.36;
-    orbiters.forEach(o => {
-      const ang = o.phase + cp * Math.PI * 1.6;
-      const x = Math.cos(ang) * rx * o.ring, y = Math.sin(ang) * ry * o.ring;
-      const depth = (Math.sin(ang) + 1) / 2; // 0 back, 1 front
-      const appear = Math.min(1, cp * 4);
-      o.el.style.transform = `translate(-50%,-50%) translate(${x*appear}px,${y*appear}px) scale(${.55 + depth*.55})`;
-      o.el.style.opacity = (.25 + depth*.75) * appear;
-      o.el.style.zIndex = depth > .5 ? 3 : 1;
-      o.el.style.filter = `blur(${(1-depth)*2.5}px)`;
-    });
+    cpTarget = progress(countSec);
   };
   addEventListener('scroll', onScroll, {passive:true});
+  // counter orbit: damped scroll progress + a slow constant drift, rendered every frame
+  let cpTarget = 0, cpS = 0, cLast = 0, cTime = 0;
+  const countLoop = now => {
+    const dt = Math.min(50, cLast ? now - cLast : 16); cLast = now;
+    const r = countSec.getBoundingClientRect();
+    if (r.bottom > -100 && r.top < innerHeight + 100) {
+      cpS += (cpTarget - cpS) * (1 - Math.exp(-dt / 160)); cTime += dt / 1000;
+      const yrs = Math.round(ease(Math.min(1, cpS * 2)) * 5); bigNum.textContent = yrs + (yrs === 5 ? '+' : '');
+      const rx = Math.min(innerWidth * .42, 620), ry = innerHeight * .36, n = orbiters.length;
+      orbiters.forEach((o, i) => {
+        const ap = ease(Math.min(1, Math.max(0, cpS * 3.2 - i / n * .9)));   // staggered arrival
+        const ang = o.phase + cpS * Math.PI * 1.4 + cTime * .12;
+        const depth = (Math.sin(ang) + 1) / 2;
+        const spiral = 1 + (1 - ap) * .6;                                        // they spiral in from wider out
+        const x = Math.cos(ang) * rx * o.ring * spiral, y = Math.sin(ang) * ry * o.ring * spiral;
+        o.el.style.transform = `translate3d(-50%,-50%,0) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${((.55 + depth * .55) * (.6 + ap * .4)).toFixed(3)})`;
+        o.el.style.opacity = ((.3 + depth * .7) * ap).toFixed(3);
+        o.el.style.zIndex = depth > .5 ? 3 : 1;
+      });
+    }
+    requestAnimationFrame(countLoop);
+  };
+  requestAnimationFrame(countLoop);
   let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => live ? pickFlyers() : onScroll(), 150); });
   onScroll();
 

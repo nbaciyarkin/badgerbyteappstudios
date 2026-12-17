@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BadgerByte App Studios — Software that moves your business</title>
+<meta name="description" content="BadgerByte App Studios is an independent software studio from İzmir building mobile apps, websites and in-house software — including AI-automated, rule-based workflow solutions and monitoring radars for companies.">
+<link rel="icon" type="image/png" href="assets/brand/favicon.png">
+<link rel="stylesheet" href="assets/header.css?v=3">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<meta property="og:image" content="assets/brand/badgerbyte-logo-original.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff;
+    --fg:#0c0c10;
+    --muted:#6b6b77;
+    --dim:#d6d6de;
+    --accent:#6f7dff;
+    --accent-2:#ffb547;
+    --card:#ffffff;
+    --ink:#0c0c10;
+    --radius:28px;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip}
+  body.locked{overflow:hidden}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+  /* ---------- Rain background ---------- */
+  #rain{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .glow-top{position:fixed;left:0;right:0;top:-120px;height:240px;z-index:0;pointer-events:none;
+    background:radial-gradient(60% 100% at 50% 0%,rgba(111,125,255,.28),transparent 70%)}
+
+  /* ---------- Splash ---------- */
+  #splash{position:fixed;inset:0;z-index:100;background:#fff;display:grid;place-items:center;transition:opacity .7s ease, visibility .7s}
+  #splash::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;
+    background:radial-gradient(70% 100% at 50% 100%,rgba(111,125,255,.18),transparent 70%)}
+  #splash.done{opacity:0;visibility:hidden}
+  .spinner{width:34px;height:34px;border-radius:50%;border:2px solid transparent;border-left-color:#9a9aa4;animation:spin .8s linear infinite;position:absolute}
+  .splash-logo{display:flex;align-items:center;gap:14px;opacity:0;transform:scale(.92);transition:all .7s cubic-bezier(.2,.8,.2,1)}
+  #splash.show-logo .spinner{opacity:0;transition:opacity .3s}
+  #splash.show-logo .splash-logo{opacity:1;transform:scale(1)}
+  .splash-logo .mark{height:74px;width:auto}
+  .splash-logo .word{font-family:Montserrat,sans-serif;font-size:46px;font-weight:400;letter-spacing:-.01em}
+  .splash-logo .word span.b{font-weight:700}
+  .splash-logo .word span{display:inline-block;opacity:0;transform:translateY(12px);transition:all .45s cubic-bezier(.2,.8,.2,1)}
+  #splash.show-logo .word span{opacity:1;transform:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- Nav ---------- */
+  .logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;letter-spacing:-.02em}
+  .logo .mark{height:32px;width:auto}
+  .wm{font-family:Montserrat,sans-serif;font-weight:400;letter-spacing:-.01em}
+  .wm b{font-weight:700}
+  .nav-right{display:flex;gap:10px;align-items:center}
+  .icon-btn{width:38px;height:38px;border-radius:50%;background:rgba(12,12,16,.08);display:grid;place-items:center;backdrop-filter:blur(10px);transition:background .2s}
+  .icon-btn:hover{background:rgba(12,12,16,.16)}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font-weight:600;font-size:14px;transition:transform .2s, background .2s}
+  .pill:hover{transform:translateY(-1px)}
+  .pill.blue{background:var(--accent);color:#fff;box-shadow:0 8px 30px rgba(111,125,255,.35)}
+  .pill.dark{background:rgba(12,12,16,.08);backdrop-filter:blur(10px)}
+  .pill.dark:hover{background:rgba(12,12,16,.14)}
+
+  section{position:relative;z-index:1;scroll-margin-top:64px}
+
+  /* ---------- Hero ---------- */
+  .hero{height:100vh;min-height:640px;display:flex;align-items:center;padding:0 48px;overflow:hidden}
+  .hero-copy{position:relative;z-index:3;max-width:640px}
+  .hero h1{font-size:clamp(48px,7.4vw,108px);line-height:.98;letter-spacing:-.045em;font-weight:700}
+  .hero p{margin-top:26px;color:#4a4a55;font-size:17px}
+  .hero .pill{margin-top:34px}
+  .hero-copy > *{opacity:0;transform:translateY(24px);transition:all .9s cubic-bezier(.2,.8,.2,1)}
+  body.ready .hero-copy > *{opacity:1;transform:none}
+  body.ready .hero-copy > *:nth-child(2){transition-delay:.12s}
+  body.ready .hero-copy > *:nth-child(3){transition-delay:.24s}
+  .hero.blurred .hero-copy{filter:blur(var(--blur,0px));opacity:var(--op,1)}
+
+  .wall-wrap{position:absolute;right:-6vw;top:50%;width:66vw;height:130vh;transform:translateY(-50%);perspective:1400px;z-index:1;pointer-events:none}
+  .wall{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);gap:22px;align-content:center;
+    transform:rotateY(-28deg) rotateX(12deg) rotateZ(-4deg);transform-style:preserve-3d;transition:transform .4s ease-out}
+  .wall-wrap::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,var(--bg) 0%,rgba(255,255,255,.75) 22%,transparent 50%)}
+  .wall .tile{opacity:0;transform:translateZ(-300px) scale(.6);transition:opacity .8s, transform 1s cubic-bezier(.2,.8,.2,1)}
+  body.ready .wall .tile{opacity:1;transform:translateZ(var(--z,0px))}
+
+  /* ---------- App icon tile ---------- */
+  .app{width:100%;aspect-ratio:1;border-radius:23%;position:relative;display:grid;place-items:center;overflow:hidden;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -6px 14px rgba(0,0,0,.18),0 14px 30px rgba(20,24,60,.2)}
+  .app::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(255,255,255,.28),transparent 45%)}
+  .app svg{width:56%;height:56%;position:relative;z-index:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+  .app img{width:100%;height:100%;object-fit:cover}
+  .app .txt{position:relative;z-index:1;font-weight:800;color:#fff;font-size:clamp(12px,1.6vw,22px);line-height:.95;letter-spacing:-.04em;text-align:left}
+
+  /* ---------- Slogan (sticky) ---------- */
+  .slogan{height:280vh}
+  .slogan .stick{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center;padding:0 48px}
+  .slogan h2{font-size:clamp(44px,6.4vw,96px);line-height:1;letter-spacing:-.045em;font-weight:700;position:relative;z-index:2}
+  @media (min-width:900px){.slogan h2{max-width:min(52vw,760px)}}
+  .slogan h2 span{display:block;color:var(--dim);transition:color .4s}
+  .slogan h2 span.on{color:var(--fg)}
+  .slogan h2 span.on.hl{color:var(--accent)}
+  .flyer{position:absolute;left:0;top:0;width:clamp(54px,6vw,86px);z-index:1;will-change:transform}
+  .fly-layer{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+  .fly-layer .flyer{opacity:0}
+  .wall .tile.live{transition:opacity .25s}
+  .wall .tile .app{transition:box-shadow .3s}
+  .wall .tile.hot .app{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 0 1px rgba(255,255,255,.12),0 24px 50px rgba(20,24,60,.28),0 0 40px rgba(111,125,255,.35)}
+
+  /* ---------- Intro ---------- */
+  .intro{padding:22vh 48px 18vh;display:grid;grid-template-columns:1fr 1.4fr;gap:6vw;align-items:start}
+  .intro .hey{font-size:clamp(40px,5vw,72px);font-weight:700;letter-spacing:-.04em;line-height:1}
+  .intro .hey em{font-style:normal;color:var(--accent)}
+  .intro .body p{font-size:clamp(20px,2vw,28px);line-height:1.35;letter-spacing:-.015em;color:#33333c}
+  .intro .body p + p{margin-top:24px}
+  .intro .body p i{color:var(--accent);font-style:italic}
+  .reveal{opacity:0;transform:translateY(40px);transition:all 1s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ---------- Counter + orbit ---------- */
+  .count{height:260vh}
+  .count .stick{position:sticky;top:0;height:100vh;display:grid;place-items:center;overflow:hidden;perspective:1200px}
+  .count .center{text-align:center;position:relative;z-index:2}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
+  .big-num{font-size:clamp(160px,24vw,340px);font-weight:800;letter-spacing:-.06em;line-height:.9;margin:10px 0;
+    background:linear-gradient(180deg,#0c0c10 30%,#9a9aa4);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .orbit-item{position:absolute;left:50%;top:50%;width:clamp(64px,8vw,120px);text-align:center;will-change:transform,opacity}
+  .orbit-item .label{margin-top:8px;font-size:13px;font-weight:600;white-space:nowrap}
+  .orbit-item .sub{font-size:10px;color:var(--muted);font-family:var(--mono);letter-spacing:.1em}
+
+  /* ---------- Motto ---------- */
+  .motto{min-height:100vh;display:grid;place-items:center;text-align:center;padding:0 24px}
+  .motto h2{font-size:clamp(44px,7vw,110px);letter-spacing:-.045em;line-height:1;font-weight:700}
+  .motto h2 .row2{color:var(--accent);display:inline-flex;align-items:center;gap:.2em}
+  .motto h2 .row2 .mark{height:.8em;width:auto;margin-left:.2em}
+  .motto .word{display:inline-block;opacity:0;transform:translateY(30px) rotate(3deg);transition:all .8s cubic-bezier(.2,.8,.2,1)}
+  .motto.in .word{opacity:1;transform:none}
+
+  /* ---------- Work ---------- */
+  .work{padding:0 32px 10vh}
+  .huge{font-size:clamp(90px,17vw,280px);font-weight:800;letter-spacing:-.06em;line-height:.85;text-align:center;margin-bottom:-.12em;position:relative;z-index:0}
+  .card{background:var(--card);color:var(--ink);border-radius:var(--radius);padding:36px 34px 18px;max-width:1240px;margin:0 auto;position:relative;z-index:1;border:1px solid #ececf1;box-shadow:0 30px 80px -20px rgba(20,24,60,.16)}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:14px}
+  .card-head h3{font-size:30px;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+  .badge{background:var(--accent);color:#fff;font-size:13px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{padding:8px 15px;border-radius:999px;border:1px solid #e3e3e8;font-size:13px;font-weight:500;transition:all .2s}
+  .chip:hover{border-color:#b9b9c2}
+  .chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .row{border-top:1px solid #ececf0}
+  .row:first-of-type{border-top:0}
+  .row-main{display:grid;grid-template-columns:52px 1fr auto auto 44px;align-items:center;gap:18px;padding:18px 0;cursor:pointer;width:100%;text-align:left}
+  .row-main .app{width:52px;box-shadow:0 6px 16px rgba(20,24,60,.14)}
+  .row-main .app .txt{font-size:11px}
+  .row-main h4{font-size:19px;letter-spacing:-.02em;font-weight:600}
+  .row-main h4 small{display:block;font-weight:400;color:#8a8a93;font-size:13px;margin-top:3px;letter-spacing:0}
+  .tag{background:#f0f0f4;padding:6px 11px;border-radius:8px;font-size:12px;font-weight:500;white-space:nowrap}
+  .meta{font-size:13px;color:#8a8a93;white-space:nowrap}
+  .arrow{width:40px;height:40px;border-radius:50%;border:1px solid #e3e3e8;display:grid;place-items:center;transition:all .3s}
+  .row:hover .arrow{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .row.open .arrow{transform:rotate(90deg);background:var(--accent);border-color:var(--accent);color:#fff}
+  .row-detail{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}
+  .row.open .row-detail{grid-template-rows:1fr}
+  .row-detail > div{overflow:hidden}
+  .row-detail p{padding:0 0 22px 70px;max-width:820px;color:#4a4a55;line-height:1.6}
+  .row-detail .stack{padding:0 0 24px 70px;display:flex;gap:6px;flex-wrap:wrap}
+  .row-detail .stack span{font-family:var(--mono);font-size:11px;padding:5px 9px;border-radius:6px;background:#f4f4f8;color:#555}
+  .row.hide{display:none}
+  .footnote{max-width:1240px;margin:18px auto 0;color:var(--muted);font-size:13px;padding:0 8px}
+
+  /* ---------- Services ---------- */
+  .services{padding:14vh 48px;max-width:1340px;margin:0 auto}
+  .services .eyebrow{margin-bottom:22px;display:block}
+  .services h2{font-size:clamp(36px,4.4vw,64px);letter-spacing:-.04em;line-height:1.02;max-width:900px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
+  .grid4 > *{min-width:0}
+  .svc{border-radius:24px;padding:28px;background:linear-gradient(180deg,#f7f7fb,#fbfbfd);border:1px solid rgba(12,12,16,.08);min-height:300px;display:flex;flex-direction:column;transition:transform .4s, border-color .4s}
+  .svc:hover{transform:translateY(-6px);border-color:rgba(111,125,255,.5)}
+  .svc .n{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .svc h3{margin-top:auto;font-size:24px;letter-spacing:-.025em}
+  .svc p{margin-top:10px;color:#5a5a66;font-size:14.5px;line-height:1.55}
+  .marquee{margin-top:70px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+  .marquee .track{display:flex;gap:44px;width:max-content;animation:mq 60s linear infinite;font-family:var(--mono);color:#5a5a66;font-size:14px;letter-spacing:.08em}
+  .marquee .track span{white-space:nowrap;flex:none}
+  .marquee .track span::before{content:"◆";margin-right:44px;color:var(--accent)}
+  @keyframes mq{to{transform:translateX(-50%)}}
+
+  .svc.wide{grid-column:1 / -1;min-height:0;display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:start}
+  .svc.wide h3{margin:18px 0 12px}
+  .w-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .w-list li{border:1px solid rgba(12,12,16,.08);border-radius:16px;padding:16px 18px;background:rgba(12,12,16,.025);display:flex;flex-direction:column;gap:6px}
+  .w-list b{font-size:15px;font-weight:600;color:var(--fg)}
+  .w-list span{font-size:13.5px;color:var(--muted);line-height:1.5}
+  @media (max-width:900px){.svc.wide{grid-template-columns:1fr;gap:24px}.w-list{grid-template-columns:1fr}}
+  .grid4{grid-template-columns:repeat(4,1fr)}
+  .svc .n{letter-spacing:.08em}
+  @media (max-width:1150px){.grid4{grid-template-columns:repeat(2,1fr)}}
+
+  /* ---------- Track record ---------- */
+  .track{padding:14vh 48px 6vh;max-width:1340px;margin:0 auto}
+  .track h2{font-size:clamp(32px,3.8vw,56px);letter-spacing:-.035em;line-height:1.08;max-width:1000px;margin-top:22px}
+  .track .lead{color:var(--muted);margin-top:18px;font-size:15px}
+  #orgs{margin-top:56px}
+  .org{display:grid;grid-template-columns:320px 1fr;gap:48px;padding:42px 0;border-top:1px solid rgba(12,12,16,.08)}
+  .org h3{font-size:26px;letter-spacing:-.025em;line-height:1.15}
+  .logos{display:flex;gap:10px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+  .lg-app{width:60px;height:60px;border-radius:14px;box-shadow:0 8px 22px rgba(20,24,60,.16)}
+  .lg{height:60px;display:inline-flex;align-items:center;gap:10px;padding:0 16px;border-radius:14px}
+  .lg img{height:34px;width:auto}
+  .lg-light{background:#fff;border:1px solid #ececf1}
+  .lg-light img[src*="pegasus"]{height:20px}
+  .lg-light img[src*="huawei"]{height:46px}
+  .lg-dark{background:#151a2e;border:1px solid rgba(12,12,16,.12)}
+  .lg-dark img{height:28px}
+  .lg-dark b{font-size:18px;font-weight:600;letter-spacing:-.01em;color:#fff}
+  .org .role{color:var(--accent);font-weight:600;margin-top:10px}
+  .org .dates{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:6px;letter-spacing:.04em}
+  .exp{display:grid;grid-template-columns:52px 1fr;gap:18px;align-items:start;padding:12px 0}
+  .exp .app{width:52px;box-shadow:0 8px 20px rgba(20,24,60,.16)}
+  .exp b{font-size:17px;letter-spacing:-.015em}
+  .exp p{color:#55555f;font-size:15px;line-height:1.55;margin-top:4px}
+  @media (max-width:900px){.track{padding-left:22px;padding-right:22px}.org{grid-template-columns:1fr;gap:20px}}
+
+  /* ---------- Language switch ---------- */
+  .lang{display:flex;padding:3px;border-radius:999px;background:rgba(12,12,16,.08);border:1px solid rgba(12,12,16,.1)}
+  .lang button{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:#9a9aa4;padding:7px 11px;border-radius:999px;transition:background .25s,color .25s}
+  .lang button.on{background:#0c0c10;color:#fff}
+  .lang button:not(.on):hover{color:#0c0c10}
+
+  /* ---------- What we do (services list) ---------- */
+  .dlist{position:relative;z-index:1;padding:14vh 48px 10vh;max-width:1340px;margin:0 auto}
+  .dl-head{display:grid;grid-template-columns:1fr 1.4fr;gap:20px 48px;margin-bottom:7vh;align-items:end}
+  .dl-head .eyebrow{grid-column:1/-1}
+  .dl-head h2{font-size:clamp(34px,4.2vw,64px);font-weight:500;letter-spacing:-.035em;line-height:1.02}
+  .dl-head p{color:#55555f;font-size:17px;line-height:1.6;max-width:460px;justify-self:end}
+  .dl-row{display:grid;grid-template-columns:90px 1fr 1fr;gap:28px 40px;padding:46px 0;border-top:1px solid rgba(12,12,16,.08);align-items:start;transition:opacity 1s, transform 1s}
+  .dl-row:last-child{border-bottom:1px solid rgba(12,12,16,.08)}
+  .dl-num{font-family:var(--mono);font-size:13px;color:var(--muted);padding-top:10px;transition:color .3s}
+  .dl-row h3{font-size:clamp(26px,2.6vw,40px);font-weight:500;letter-spacing:-.025em;line-height:1.12;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+  .dl-row:hover .dl-num{color:var(--accent)}
+  .dl-row:hover h3{transform:translateX(8px)}
+  .dl-body p{color:#3f3f49;font-size:16px;line-height:1.65}
+  .dl-body ul{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:14px}
+  .dl-body li{position:relative;padding-left:24px;color:#5f5f6b;font-size:14.5px;line-height:1.6}
+  .dl-body li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+  .dl-body li b{color:var(--fg);font-weight:600}
+  @media (max-width:900px){
+    .dlist{padding:10vh 22px 6vh}
+    .dl-head{grid-template-columns:1fr}
+    .dl-head p{justify-self:start}
+    .dl-row{grid-template-columns:44px 1fr;gap:14px 12px;padding:34px 0}
+    .dl-num{padding-top:6px}
+    .dl-body{grid-column:1/-1}
+  }
+  @media (max-width:1100px){ .nav-svc{display:none} }
+
+  /* ---------- Map ---------- */
+  .map-sec{position:relative;z-index:1;padding:0 48px 10vh;max-width:1440px;margin:0 auto}
+  .map-frame{position:relative;border-radius:28px;overflow:hidden;border:1px solid rgba(12,12,16,.08);height:clamp(360px,58vh,560px);background:#f1f1f5;box-shadow:0 30px 90px -30px rgba(108,123,255,.3)}
+  .map-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;filter:grayscale(.85) contrast(.95) brightness(1.02);transition:filter .6s}
+  .map-frame:hover iframe{filter:grayscale(.2) contrast(1) brightness(1)}
+  .map-frame::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(12,12,16,.04), inset 0 -120px 120px -60px rgba(255,255,255,.7)}
+  .map-hit{position:absolute;inset:0;z-index:1}
+  .map-marker{position:absolute;left:50%;top:50%;z-index:2;pointer-events:none}
+  .map-marker .pin{position:absolute;left:0;top:0;width:52px;height:52px;transform:translate(-50%,-100%) rotate(-45deg);transform-origin:50% 100%;
+    border-radius:50% 50% 50% 0;background:linear-gradient(135deg,#8b97ff,var(--accent) 55%,#3d47c9);box-shadow:0 10px 30px rgba(108,123,255,.6), 0 0 0 3px rgba(255,255,255,.9);display:grid;place-items:center;animation:pinDrop .9s cubic-bezier(.2,1.4,.4,1) both}
+  .map-marker .pin{transform:translate(-50%,-118%) rotate(-45deg)}
+  .map-marker .pin img{width:30px;transform:rotate(45deg)}
+  .map-marker .ring{position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(255,255,255,.85);animation:none}
+  .map-marker .ring.r2{width:18px;height:18px;background:transparent;box-shadow:0 0 0 2px var(--accent);animation:pulse 2.2s ease-out infinite}
+  .map-marker .tag{position:absolute;left:34px;top:-92px;white-space:nowrap;font-weight:700;font-size:14px;padding:7px 12px;border-radius:999px;background:#fff;color:#0a0a0f;box-shadow:0 8px 24px rgba(20,24,60,.2)}
+  @keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(5);opacity:0}}
+  @keyframes pinDrop{0%{opacity:0;translate:0 -40px}100%{opacity:1;translate:0 0}}
+  .map-card{position:absolute;left:24px;right:24px;bottom:24px;z-index:2;display:flex;align-items:center;gap:16px;padding:14px 14px 14px 16px;border-radius:20px;background:rgba(255,255,255,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(12,12,16,.08);box-shadow:0 12px 40px rgba(20,24,60,.12)}
+  .map-card > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .map-card b{font-size:16px}
+  .map-card > div span{color:#5a5a66;font-size:14px}
+  .map-pin{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#3d47c9);box-shadow:0 0 24px rgba(108,123,255,.55)}
+  .map-pin img{width:30px}
+  @media (max-width:900px){
+    .map-sec{padding:0 0 0}
+    .map-frame{border-radius:0;border-left:0;border-right:0;height:460px}
+    .map-card{left:14px;right:14px;bottom:14px;flex-wrap:wrap}
+    .map-card .pill{width:100%;justify-content:center}
+  }
+
+  /* ---------- Process ---------- */
+  .process{padding:12vh 48px;max-width:1340px;margin:0 auto;display:grid;grid-template-columns:1fr 2.8fr;gap:48px;align-items:start}
+  .process.why{padding-top:2vh}
+  .process h2{font-size:clamp(28px,2.6vw,40px);font-weight:500;letter-spacing:-.02em;position:sticky;top:110px}
+  .step{display:grid;grid-template-columns:64px 230px 1fr 150px;gap:18px;align-items:center;padding:22px 12px;border-top:1px solid rgba(12,12,16,.07);
+    font-family:var(--mono);font-size:13.5px;line-height:1.7;letter-spacing:.04em;text-transform:uppercase;color:#2a2a33;border-radius:12px;transition:background .3s, opacity 1s, transform 1s}
+  .step:last-child{border-bottom:1px solid rgba(12,12,16,.07)}
+  .step:hover{background:rgba(12,12,16,.035)}
+  .step .num,.step .when{color:var(--muted)}
+  .step .when{text-align:right}
+  .step .name{transition:color .3s}
+  .step:hover .name{color:var(--accent)}
+  @media (max-width:900px){
+    .process{grid-template-columns:1fr;padding-left:22px;padding-right:22px;gap:24px}
+    .process h2{position:static}
+    .step{grid-template-columns:44px 1fr auto;gap:6px 12px;padding:18px 4px}
+    .step .desc{grid-column:2 / -1;font-size:12.5px;color:#55555f}
+    .step .when{grid-row:1;grid-column:3}
+  }
+
+  /* ---------- AI Studio ---------- */
+  .ai{padding:10vh 48px 14vh;max-width:1340px;margin:0 auto}
+  .ai-head{max-width:760px}
+  .ai-head .eyebrow{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,181,71,.35);color:var(--accent-2)}
+  .ai-head .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 12px var(--accent-2);animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  .ai-head h2{margin-top:24px;font-size:clamp(44px,6vw,92px);letter-spacing:-.05em;line-height:.96}
+  .ai-head h2 span{background:linear-gradient(90deg,var(--accent-2),#ff7a45 40%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .ai-head p{margin-top:22px;color:#4a4a55;font-size:19px;line-height:1.5}
+  .ai-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;margin-top:60px;align-items:start}
+  .term{position:sticky;top:110px;border-radius:22px;background:#0d0d12;border:1px solid rgba(12,12,16,.12);color:#f5f5f7;overflow:hidden;
+    box-shadow:0 0 0 1px rgba(255,181,71,.08),0 30px 90px rgba(255,122,69,.12)}
+  .term-bar{display:flex;align-items:center;gap:7px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.07)}
+  .term-bar i{width:11px;height:11px;border-radius:50%;background:#3a3a42}
+  .term-bar i:nth-child(1){background:#ff5f57}.term-bar i:nth-child(2){background:#febc2e}.term-bar i:nth-child(3){background:#28c840}
+  .term-bar span{margin-left:10px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .term pre{font-family:var(--mono);font-size:13.5px;line-height:1.75;padding:22px;min-height:400px;white-space:pre-wrap;color:#d6d6de}
+  .term pre .p{color:var(--accent-2)} .term pre .ok{color:#28c840} .term pre .c{color:#6a6a74} .term pre .a{color:var(--accent)}
+  .term pre .cur{display:inline-block;width:8px;height:16px;background:#d6d6de;vertical-align:-3px;animation:pulse 1s steps(1) infinite}
+  .ai-list{display:grid;gap:12px}
+  .ai-item{padding:22px 24px;border-radius:20px;background:rgba(12,12,16,.04);border:1px solid rgba(12,12,16,.07);transition:border-color .3s, background .3s}
+  .ai-item:hover{border-color:rgba(255,160,40,.55);background:rgba(255,181,71,.07)}
+  .ai-item b{font-size:19px;letter-spacing:-.02em}
+  .ai-item p{margin-top:8px;color:#5a5a66;font-size:14.5px;line-height:1.55}
+  @media (max-width:900px){.ai{padding-left:22px;padding-right:22px}.ai-grid{grid-template-columns:1fr}.term{position:relative;top:0}.grid4{grid-template-columns:1fr}}
+
+  /* ---------- Contact ---------- */
+  .contact{display:grid;grid-template-columns:1.05fr 1fr;min-height:100vh;margin-top:6vh;padding:0 24px;gap:24px}
+  .c-form{background:#fff;color:var(--ink);padding:8vh 4.5vw 7vh;border-radius:32px;border:1px solid #ececf1;box-shadow:0 30px 90px -30px rgba(111,125,255,.35)}
+  .c-form h2{font-size:clamp(28px,2.6vw,40px);font-weight:500;letter-spacing:-.025em;margin-bottom:5vh}
+  .f-row{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .fld{display:block;margin-bottom:32px}
+  .fld span{display:block;font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;padding-left:4px}
+  .fld i{color:#e5383b;font-style:normal;margin-left:6px}
+  .fld input,.fld textarea{width:100%;border:1.5px solid #e6e6ee;border-radius:16px;padding:15px 18px;font:inherit;font-size:16.5px;color:var(--ink);background:#f6f6fa;outline:none;transition:border-color .2s,background .2s,box-shadow .2s;resize:vertical}
+  .fld textarea{border-radius:20px;min-height:130px}
+  .fld input::placeholder,.fld textarea::placeholder{color:#9a9aa4}
+  .fld input:focus,.fld textarea:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(111,125,255,.15)}
+  .fld.err input,.fld.err textarea{border-color:#e5383b}
+  .consent{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:#4a4a55;margin:4px 0 22px;cursor:pointer}
+  .consent input{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin-top:0;border:1.5px solid #c4c4cf;border-radius:7px;flex:none;cursor:pointer;transition:all .2s;display:grid;place-items:center}
+  .consent input:checked{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center no-repeat;border-color:var(--accent)}
+  .consent a{color:var(--ink);text-decoration:underline}
+  .consent.err span{color:#e5383b}
+  .f-msg{font-size:14px;min-height:20px;margin-bottom:14px;color:#2f9e5b}
+  .f-msg.bad{color:#e5383b}
+  .f-send{width:100%;background:var(--ink);color:#fff;padding:18px;border-radius:16px;font-family:var(--mono);font-size:15px;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:12px;transition:background .25s}
+  .f-send svg{color:var(--accent);transition:transform .25s}
+  .f-send:hover{background:#1d1d28}
+  .f-send:hover svg{transform:translateX(4px)}
+  .c-info{padding:9vh 5vw 8vh;display:flex;flex-direction:column}
+  .c-info .eyebrow{letter-spacing:.06em;text-transform:uppercase}
+  .c-title{font-size:clamp(64px,8vw,130px);font-weight:500;letter-spacing:-.03em;line-height:1;text-transform:uppercase;margin-top:18px}
+  .c-grid{margin-top:auto;padding-top:8vh;display:grid;grid-template-columns:1fr 1fr;gap:56px 40px}
+  .c-grid h5{font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#6b6b77;margin-bottom:14px}
+  .c-grid a,.c-grid span{font-size:clamp(17px,1.5vw,22px);line-height:1.45;transition:color .2s}
+  .c-grid a:hover{color:var(--accent)}
+  @media (max-width:900px){
+    .contact{grid-template-columns:1fr}
+    .c-info{order:-1;padding:8vh 22px 6vh}
+    .contact{padding:0 12px}
+    .c-form{padding:6vh 20px;border-radius:26px}
+    .f-row{grid-template-columns:1fr;gap:0}
+    .c-grid{grid-template-columns:1fr;gap:28px;padding-top:6vh}
+  }
+
+  /* ---------- CTA + Footer ---------- */
+  .cta{text-align:center;padding:12vh 24px 16vh}
+  .cta h2{font-size:clamp(56px,10vw,170px);font-weight:800;letter-spacing:-.06em;line-height:.9}
+  .cta h2 span{color:var(--accent)}
+  .cta p{color:#4a4a55;margin:26px auto 34px;max-width:520px;font-size:18px}
+  footer{position:relative;z-index:1;padding:60px 48px 40px;border-top:1px solid rgba(12,12,16,.07)}
+  .fgrid{display:grid;grid-template-columns:repeat(3,1fr) 1.6fr;gap:30px}
+  .fgrid h5{font-family:var(--mono);font-size:11px;letter-spacing:.25em;color:var(--muted);font-weight:500;margin-bottom:16px}
+  .fgrid a,.fgrid div > span{display:block;font-size:16px;margin-bottom:8px;transition:color .2s}
+  .fgrid a:hover{color:var(--accent)}
+  .fgrid .about{color:var(--muted);font-size:14px;line-height:1.6}
+  .copy{margin-top:56px;color:#8a8a93;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+  @media (max-width:900px){
+    .hero,.slogan .stick,.intro,.services{padding-left:22px;padding-right:22px}
+    .hero{align-items:flex-end;padding-bottom:16vh}
+    .wall-wrap{width:130vw;right:-40vw;top:34%;opacity:.75}
+    .wall-wrap::before{background:linear-gradient(0deg,var(--bg) 10%,transparent 60%)}
+    .intro{grid-template-columns:1fr}
+    .slogan .stick{align-items:flex-start;padding-top:14vh}
+  }
+  @media (max-width:600px){
+    .nav-right .pill.dark,.nav-right .icon-btn{display:none}
+    .nav-right{gap:8px}
+    .lang button{padding:6px 8px;font-size:11px}
+    .nav-right .pill.blue{padding:9px 13px;font-size:13px}
+    .logo .mark{height:22px}
+    .logo{font-size:18px}
+    .grid4{grid-template-columns:minmax(0,1fr)}
+    .svc{min-height:0}
+    .row-main{grid-template-columns:44px 1fr 40px}
+    .row-main .app{width:44px}
+    .row-main .tag,.row-main .meta{display:none}
+    .row-detail p,.row-detail .stack{padding-left:0}
+    .card{padding:26px 20px 10px}
+    .fgrid{grid-template-columns:1fr 1fr}
+    .fgrid .about{grid-column:1/-1}
+    footer{padding:50px 22px 30px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body class="locked" data-page="home">
+
+
+<div id="splash" aria-hidden="true">
+  <div class="spinner"></div>
+  <div class="splash-logo">
+    <img class="mark" src="assets/brand/badger-color.png" alt="">
+    <div class="word" id="splashWord"></div>
+  </div>
+</div>
+
+<canvas id="rain"></canvas>
+<div class="glow-top"></div>
+
+<nav id="siteNav"></nav>
+<script src="assets/header.js?v=3"></script>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-copy">
+      <h1 data-i18n="hero.h1">Software that<br>moves your business</h1>
+      <p data-i18n="hero.p">Mobile apps, websites and AI-powered operations software — built where speed, visibility and measurable results matter <span style="color:var(--accent-2)">🦡</span></p>
+      <a class="pill dark" href="#work"><span data-i18n="hero.cta">See our work</span>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 11L11 3M11 3H4.5M11 3v6.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </a>
+    </div>
+    <div class="wall-wrap"><div class="wall" id="wall"></div></div>
+  </section>
+
+  <!-- SLOGAN -->
+  <section class="slogan" id="slogan">
+    <div class="stick" id="sloganStick">
+      <h2>
+        <span data-i18n="sl.1" data-at=".18">Byte-sized ideas.</span>
+        <span data-i18n="sl.2" data-at=".38">Badger-grade grit.</span>
+        <span data-i18n="sl.3" data-at=".58" class="hl">One studio.</span>
+      </h2>
+    </div>
+  </section>
+
+  <!-- INTRO -->
+  <section class="intro" id="about">
+    <div data-i18n="in.hey" class="hey reveal">Hey,<br>we're <em>BadgerByte</em></div>
+    <div class="body reveal">
+      <p data-i18n="in.p1">— An independent software studio from İzmir. We design, engineer and ship mobile apps, websites and in-house software that stay fast, clean and compliant when the pressure is real.</p>
+      <p data-i18n="in.p2">For companies, we build AI-automated, rule-based solutions around your own business rules and workflows, plus monitoring radars that track what matters to you — like the regulation radar we built for an environmental consultancy, which turns every relevant change into an assigned task. We’re also building an export radar and an HR radar for a cold-chain fresh produce exporter.</p>
+      <p data-i18n="in.p3">From a playful learning app for kids to an in-house AI platform for an environmental consultancy, we keep one standard for everything we build: <i>would we trust it with our own data?</i></p>
+    </div>
+  </section>
+
+  <!-- COUNTER -->
+  <section class="count" id="count">
+    <div class="stick" id="countStick">
+      <div class="center">
+        <div data-i18n="ct.1" class="eyebrow">Years building mobile apps</div>
+        <div class="big-num" id="bigNum">0</div>
+        <div data-i18n="ct.2" class="eyebrow">Used by millions</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOTTO -->
+  <section class="motto" id="motto">
+    <h2>
+      <span data-i18n="mo.1" class="word">Think.</span> <span data-i18n="mo.2" class="word" style="transition-delay:.1s">Design.</span> <span data-i18n="mo.3" class="word" style="transition-delay:.2s">Ship.</span><br>
+      <span class="row2 word" style="transition-delay:.35s"><span data-i18n="mo.4">byte by byte.</span><img class="mark" src="assets/brand/badger-white-accent.png" alt=""></span>
+    </h2>
+  </section>
+
+  <!-- WHAT WE DO (services list) -->
+  <section class="dlist" id="what-we-do">
+    <div class="dl-head">
+      <span class="eyebrow" data-i18n="wd.eye">Services</span>
+      <h2 class="reveal" data-i18n="wd.h2">We turn your idea into a digital product that grows.</h2>
+      <p class="reveal" data-i18n="wd.lead">Web, mobile, custom software, AI and growth — all in one studio, with one point of contact.</p>
+    </div>
+    <div class="dl-rows">
+      <div class="dl-row reveal" data-i18n="wd.1"><span class="dl-num">01.</span><h3>Web development &amp; modern interfaces</h3><div class="dl-body"><p>Websites that don't just look good — they load fast and convert. From company sites to complex web apps, we build your brand's digital storefront to the highest performance standards.</p><ul><li><b>Technical SEO foundation:</b> Clean, semantic code that search engines and AI crawlers can read with ease.</li><li><b>Speed &amp; performance:</b> Pages that load in milliseconds and pass Core Web Vitals.</li><li><b>Responsive, modern design:</b> UX-first interfaces that work flawlessly on every screen.</li></ul></div></div>
+      <div class="dl-row reveal" data-i18n="wd.2"><span class="dl-num">02.</span><h3>Mobile app development (iOS &amp; Android)</h3><div class="dl-body"><p>High-performance native and cross-platform apps with fluid, modern interfaces — built with the experience behind apps used by millions.</p><ul><li><b>Custom architecture &amp; integrations:</b> Apps that talk seamlessly to device hardware — GPS, sensors, camera — on top of solid data architecture.</li><li><b>User experience (UI/UX):</b> Smooth, intuitive screens built to today’s design standards.</li><li><b>End-to-end launch:</b> From the first idea to the App Store and Google Play, including app store optimization (ASO).</li></ul></div></div>
+      <div class="dl-row reveal" data-i18n="wd.3"><span class="dl-num">03.</span><h3>Custom software solutions</h3><div class="dl-body"><p>When off-the-shelf tools fall short, we design scalable software shaped entirely around your workflows and business goals.</p><ul><li><b>Scalable infrastructure:</b> Systems that keep their pace as your users and data traffic grow.</li><li><b>Secure, modular code:</b> A high-security structure that stays open to future updates and new modules.</li><li><b>System integrations (API):</b> Fast, secure bridges that let your platforms and tools exchange data.</li></ul></div></div>
+      <div class="dl-row reveal" data-i18n="wd.4"><span class="dl-num">04.</span><h3>AI &amp; workflow automation</h3><div class="dl-body"><p>We retire the manual, repetitive tasks that eat up your team’s time, and speed your business up with AI and smart automation.</p><ul><li><b>LLM integrations:</b> AI features made for your products and services — smart assistants, content generators and data analysis tools.</li><li><b>Advanced workflow automation:</b> n8n, Zapier and custom webhooks that connect your tools into zero-touch scenarios.</li><li><b>Efficiency gains:</b> Smart systems that cut human error and lower operating costs.</li></ul></div></div>
+      <div class="dl-row reveal" data-i18n="wd.5"><span class="dl-num">05.</span><h3>Search engine optimization (SEO &amp; GEO)</h3><div class="dl-body"><p>We make sure the customers searching for you actually find you — on classic Google results and in AI-powered answer engines (GEO) alike.</p><ul><li><b>Keyword strategy:</b> Finding and targeting the high-converting search terms of your industry.</li><li><b>Content &amp; authority:</b> Content that answers user intent precisely and makes your site the go-to source in your field.</li><li><b>Local &amp; global visibility:</b> Own the searches in your region and grow organic traffic at scale.</li></ul></div></div>
+      <div class="dl-row reveal" data-i18n="wd.6"><span class="dl-num">06.</span><h3>Performance marketing &amp; Google Ads</h3><div class="dl-body"><p>We turn your ad budget from an expense into an investment — campaigns that convert your audience into customers through data and constant optimization.</p><ul><li><b>Data-driven campaign setup:</b> Strategic setup of Search, Display, Performance Max (PMax) and remarketing campaigns.</li><li><b>Budget &amp; CPC optimization:</b> Daily tuning that stops wasted spend and targets the highest ROI at the lowest cost.</li><li><b>A/B testing &amp; conversion tracking:</b> Constant testing of ads and landing pages to keep sharpening the strategy.</li></ul></div></div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section class="work" id="work">
+    <div data-i18n="wk.huge" class="huge reveal">Our work</div>
+    <div class="card reveal">
+      <div class="card-head">
+        <h3><span data-i18n="wk.h3">Studio work</span> <span class="badge" id="workCount">2</span></h3>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div id="rows"></div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="services" id="services">
+    <span data-i18n="sv.eye" class="eyebrow">Our specialties</span>
+    <h2 data-i18n="sv.h2" class="reveal">Native craft, hybrid speed and architecture that survives regulators.</h2>
+    <div class="grid4">
+      <div data-i18n="sv.1" class="svc reveal"><span class="n">01 — MOBILE BANKING &amp; INVESTMENT</span><h3>Fintech apps</h3><p>Investment, card and trading experiences — order screens, stock details, market-data subscriptions and document approval flows.</p></div>
+      <div data-i18n="sv.2" class="svc reveal"><span class="n">02 — REGULATORY</span><h3>Compliance &amp; identity</h3><p>Rule-engine driven architectures for BDDK-grade compliance: automated KYC, OCR and multi-factor verification for regulated transactions.</p></div>
+      <div data-i18n="sv.3" class="svc reveal"><span class="n">03 — REAL-TIME</span><h3>Live data &amp; streaming</h3><p>WebSocket pipelines for high-frequency market depth (Equity / VIOP) with resilient state, reconnection and smooth UI under load.</p></div>
+      <div data-i18n="sv.4" class="svc reveal"><span class="n">04 — HYBRID</span><h3>React inside native</h3><p>React modules embedded over WKWebView with native JS bridges and secure bi-directional deep-link routing — ship web speed, keep native feel.</p></div>
+      <div data-i18n="sv.5" class="svc reveal"><span class="n">05 — NATIVE</span><h3>iOS, iPadOS &amp; watchOS</h3><p>Swift / SwiftUI / UIKit apps with MVVM, VIPER or Clean Swift — widgets, Apple Watch, subscriptions, Kids Category and App Store launch.</p></div>
+      <div data-i18n="sv.6" class="svc reveal"><span class="n">06 — MODERNIZATION</span><h3>Redesign &amp; migration</h3><p>Objective-C → Swift migrations, design-system redesigns, component pods, unit tests and CI with Jenkins, SwiftLint &amp; SwiftGen.</p></div>
+      <div data-i18n="sv.7" class="svc reveal"><span class="n">07 — IN-HOUSE SOFTWARE</span><h3>AI workflows &amp; radars</h3><p>Web and mobile in-house software that automates your own business rules and workflows with AI — rule-based task assignment, approvals and monitoring radars that turn relevant changes into actions.</p></div>
+      <div data-i18n="sv.8" class="svc reveal"><span class="n">08 — WEB</span><h3>Websites &amp; web apps</h3><p>Company websites, landing pages and web dashboards — fast, responsive, SEO-ready and easy to update, from first design to launch.</p></div>
+      <div class="svc wide reveal">
+        <div data-i18n="sv.9" class="w-text">
+          <span class="n">09 — ANALYTICS &amp; INSIGHTS</span>
+          <h3>Traffic &amp; visitor analytics</h3>
+          <p>We don't just launch your website or app — we show you who comes and why. You get clear reports on your traffic: where your visitors come from, which channels bring them to your business — search, social, ads, referrals or direct — and which pages and sections they visit most. Every visit and form lead is recorded, so you can see what works and grow from real data.</p>
+        </div>
+        <ul data-i18n="sv.9l" class="w-list">
+          <li><b>Traffic overview</b><span>Visits, unique visitors, trends over time</span></li>
+          <li><b>Visitor locations</b><span>Countries and cities your visitors come from</span></li>
+          <li><b>Acquisition channels</b><span>Search, social, ads, referrals and direct</span></li>
+          <li><b>Top pages &amp; sections</b><span>What gets viewed most, and where visitors leave</span></li>
+          <li><b>Leads &amp; records</b><span>Form submissions, calls and clicks, logged and reported</span></li>
+          <li><b>Monthly reports</b><span>Plain-language insights and next steps</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="marquee"><div class="track" id="marquee"></div></div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="process" id="process">
+    <h2 data-i18n="pr.h2" class="reveal">How we work</h2>
+    <div class="steps">
+        <div data-i18n="pr.1" class="step reveal" style="transition-delay:0.00s"><span class="num">01.</span><span class="name">Discovery &amp; analysis</span><span class="desc">We listen to your needs and map your goals, users, business rules and technical requirements.</span><span class="when">Week 1</span></div>
+        <div data-i18n="pr.2" class="step reveal" style="transition-delay:0.06s"><span class="num">02.</span><span class="name">Strategy &amp; planning</span><span class="desc">We set the scope, choose the stack — native, hybrid, web or AI — and build the timeline together.</span><span class="when">Week 1–2</span></div>
+        <div data-i18n="pr.3" class="step reveal" style="transition-delay:0.12s"><span class="num">03.</span><span class="name">Design &amp; prototype</span><span class="desc">We design the UI/UX and a clickable prototype; development starts once you approve it.</span><span class="when">Week 2–3</span></div>
+        <div data-i18n="pr.4" class="step reveal" style="transition-delay:0.18s"><span class="num">04.</span><span class="name">Build &amp; test</span><span class="desc">Clean architecture, AI-assisted code reviews, continuous testing and weekly progress reports.</span><span class="when">2-week sprints</span></div>
+        <div data-i18n="pr.5" class="step reveal" style="transition-delay:0.24s"><span class="num">05.</span><span class="name">Release &amp; launch</span><span class="desc">We ship to the App Store, the web or your own servers, with performance and security checks.</span><span class="when">Launch</span></div>
+        <div data-i18n="pr.6" class="step reveal" style="transition-delay:0.30s"><span class="num">06.</span><span class="name">Support &amp; growth</span><span class="desc">After launch we stay on for maintenance, monitoring, optimization and new features.</span><span class="when">Ongoing</span></div>
+    </div>
+  </section>
+
+  <!-- WHY US -->
+  <section class="process why" id="why">
+    <h2 data-i18n="why.h2" class="reveal">Why us</h2>
+    <div class="steps">
+        <div data-i18n="why.1" class="step reveal" style="transition-delay:0.00s"><span class="num">01.</span><span class="name">5+ years experience</span><span class="desc">Production apps used by millions — banking, aviation, maps and smart home — from startups to enterprise.</span><span class="when">Since 2022</span></div>
+        <div data-i18n="why.2" class="step reveal" style="transition-delay:0.06s"><span class="num">02.</span><span class="name">End-to-end delivery</span><span class="desc">From idea and design to App Store launch, websites and in-house rollout — one team, one point of contact.</span><span class="when">Idea → launch</span></div>
+        <div data-i18n="why.3" class="step reveal" style="transition-delay:0.12s"><span class="num">03.</span><span class="name">Transparent process</span><span class="desc">Weekly reports, direct access to the engineer building your product and no hidden costs.</span><span class="when">Weekly</span></div>
+        <div data-i18n="why.4" class="step reveal" style="transition-delay:0.18s"><span class="num">04.</span><span class="name">Regulation-ready</span><span class="desc">Architecture proven under banking regulation — KYC, OCR and multi-factor flows built to pass audits.</span><span class="when">Fintech-grade</span></div>
+        <div data-i18n="why.5" class="step reveal" style="transition-delay:0.24s"><span class="num">05.</span><span class="name">Modern stack</span><span class="desc">Swift, SwiftUI, UIKit, React, WebSocket, Next.js, FastAPI and Claude AI — we pick what fits your project.</span><span class="when">Native · Web · AI</span></div>
+        <div data-i18n="why.6" class="step reveal" style="transition-delay:0.30s"><span class="num">06.</span><span class="name">Post-launch support</span><span class="desc">The project doesn’t end at delivery; we stay on as your long-term technical partner.</span><span class="when">Ongoing</span></div>
+    </div>
+  </section>
+
+  <!-- AI STUDIO -->
+  <section class="ai" id="ai">
+    <div class="ai-head">
+      <span data-i18n="ai.eye" class="eyebrow">AI Studio · powered by Claude</span>
+      <h2 data-i18n="ai.h2" class="reveal">Ship in weeks,<br><span>not quarters.</span></h2>
+      <p data-i18n="ai.p" class="reveal">We pair senior mobile engineering with Claude as an everyday teammate — to build faster, test deeper and put real AI features inside your product.</p>
+    </div>
+    <div class="ai-grid">
+      <div class="term reveal" aria-hidden="true">
+        <div class="term-bar"><i></i><i></i><i></i><span>claude — badgerbyte</span></div>
+        <pre id="term"></pre>
+      </div>
+      <div class="ai-list">
+        <div data-i18n="ai.1" class="ai-item reveal"><b>AI-accelerated development</b><p>Idea → App Store with Claude Code as a pair programmer: features, refactors, SwiftUI screens and Supabase backends delivered at agency-of-ten speed.</p></div>
+        <div data-i18n="ai.2" class="ai-item reveal"><b>AI features in your app</b><p>Chat assistants, smart search, summarization, document understanding and content generation built on the Claude API — native, private and on-brand.</p></div>
+        <div data-i18n="ai.3" class="ai-item reveal"><b>Voice &amp; content production</b><p>AI voiceovers, narration and localized copy for every screen — the way Minik Alim's whole voice cast was produced.</p></div>
+        <div data-i18n="ai.4" class="ai-item reveal"><b>Design ↔ code</b><p>Figma designs turned into SwiftUI, and live screens pushed back into Figma, so design and code never drift apart.</p></div>
+        <div data-i18n="ai.5" class="ai-item reveal"><b>Automated QA &amp; code review</b><p>AI code reviews on every change, simulator walk-throughs and concurrency checks before anything reaches your users.</p></div>
+        <div data-i18n="ai.6" class="ai-item reveal"><b>Launch kit &amp; automation</b><p>App Store screenshots, privacy &amp; terms pages, landing sites like this one, plus AI agents that watch the web and your tools for you — like the in-house regulation radar we built, which turns every relevant change into an assigned task.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="cta">
+    <h2 data-i18n="cta.h2" class="reveal">Let's build<br><span>together.</span></h2>
+    <p data-i18n="cta.p" class="reveal">Have an app idea, a legacy codebase or a deadline? Tell us about it — we reply within a day.</p>
+    <a class="pill blue reveal" href="#contact"><span data-i18n="cta.btn">Start a project</span>
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 11L11 3M11 3H4.5M11 3v6.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </a>
+  </section>
+  <!-- CONTACT -->
+  <section class="contact" id="contact">
+    <div class="c-form">
+      <h2 data-i18n="c.h2">Let's talk about your project!</h2>
+      <form id="cform" novalidate>
+        <div class="f-row">
+          <label class="fld"><span data-i18n="c.first">First name <i>*</i></span><input data-i18n-ph="first" name="first" required autocomplete="given-name" placeholder="John"></label>
+          <label class="fld"><span data-i18n="c.last">Last name <i>*</i></span><input data-i18n-ph="last" name="last" required autocomplete="family-name" placeholder="Doe"></label>
+        </div>
+        <div class="f-row">
+          <label class="fld"><span data-i18n="c.email">Email <i>*</i></span><input data-i18n-ph="email" name="email" type="email" required autocomplete="email" placeholder="example@mail.com"></label>
+          <label class="fld"><span data-i18n="c.phone">Phone</span><input name="phone" type="tel" autocomplete="tel" placeholder="+90 (5xx) xxx xx xx"></label>
+        </div>
+        <label class="fld"><span data-i18n="c.msg">Message</span><textarea data-i18n-ph="message" name="message" rows="5" placeholder="Tell us about your project: what kind of service you need, your estimated budget and timeline."></textarea></label>
+        <label class="consent"><input type="checkbox" name="consent" required> <span data-i18n="c.consent">I agree to my personal data being processed under the <a href="privacy.html" target="_blank">Privacy Policy</a>.</span></label>
+        <p class="f-msg" id="fmsg" role="status"></p>
+        <button type="submit" class="f-send"><span data-i18n="c.send">Send</span> <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </form>
+    </div>
+    <div class="c-info">
+      <span data-i18n="c.eye" class="eyebrow">/Meet BadgerByte/</span>
+      <h2 data-i18n="c.title" class="c-title">Contact</h2>
+      <div class="c-grid">
+        <div><h5 data-i18n="c.h.phone">Phone</h5><a href="tel:+905078160689">+90 507 816 06 89</a></div>
+        <div><h5 data-i18n="c.h.email">Email</h5><a href="mailto:yarkingazibaba@gmail.com">yarkingazibaba@gmail.com</a></div>
+        <div style="grid-column:1/-1"><h5 data-i18n="c.h.office">Office</h5><a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x14b97d34b9894483:0xccea44297ef6299?sa=X&amp;ved=1t:8290&amp;ictx=111" target="_blank" rel="noopener">Kazımdirik, Üniversite Cd. Ağaçlı Yol No: 37-39, 35100 Bornova/İzmir</a></div>
+      </div>
+    </div>
+  </section>
+  <!-- MAP -->
+  <section class="map-sec" id="map" aria-label="Office location">
+    <div class="map-frame reveal">
+      <iframe title="BadgerByte office — Bornova, İzmir" src="https://www.google.com/maps?q=Kaz%C4%B1mdirik%2C%20%C3%9Cniversite%20Cd.%20A%C4%9Fa%C3%A7l%C4%B1%20Yol%20No%3A37-39%2C%2035100%20Bornova%2F%C4%B0zmir&amp;hl=tr&amp;z=15&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe>
+      <a class="map-hit" href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x14b97d34b9894483:0xccea44297ef6299?sa=X&amp;ved=1t:8290&amp;ictx=111" target="_blank" rel="noopener" aria-label="Open BadgerByte office in Google Maps"></a>
+      <div class="map-marker" aria-hidden="true"><span class="ring"></span><span class="ring r2"></span><span class="pin"><img src="assets/brand/badger-white.png" alt=""></span><span class="tag">BadgerByte</span></div>
+      <div class="map-card">
+        <span class="map-pin"><img src="assets/brand/badger-white.png" alt=""></span>
+        <div><b>BadgerByte App Studios</b><span data-i18n="map.addr">Kazımdirik, Üniversite Cd. Ağaçlı Yol No: 37-39, Bornova/İzmir</span></div>
+        <a class="pill blue" href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x14b97d34b9894483:0xccea44297ef6299?sa=X&amp;ved=1t:8290&amp;ictx=111" target="_blank" rel="noopener"><span data-i18n="map.open">Open in Maps</span> <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 11L11 3M11 3H4.5M11 3v6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="fgrid">
+    <div><h5 data-i18n="f.studio">STUDIO</h5><a href="#what-we-do" data-i18n="f.svc">Services</a><a href="pricing.html" data-i18n="f.pricing">Pricing</a><a data-i18n="f.work" href="#work">Our work</a><a data-i18n="f.sol" href="#services">Solutions</a><a data-i18n="f.proc" href="#process">How we work</a><a data-i18n="f.why" href="#why">Why us</a><a href="#ai">AI Studio</a><a data-i18n="f.about" href="#about">About</a></div>
+    <div><h5 data-i18n="f.hello">SAY HELLO</h5><a href="mailto:yarkingazibaba@gmail.com">yarkingazibaba@gmail.com</a><a href="tel:+905078160689">+90 507 816 06 89</a></div>
+    <div><h5 data-i18n="f.office">OFFICE</h5><a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x14b97d34b9894483:0xccea44297ef6299?sa=X&amp;ved=1t:8290&amp;ictx=111" target="_blank" rel="noopener">Bornova, İzmir</a></div>
+    <div><p data-i18n="f.aboutp" class="about">BadgerByte App Studios is an independent software studio building mobile apps, websites and AI-powered in-house software that people use every day — and trust.</p></div>
+  </div>
+  <div class="copy"><span>© <span id="yr"></span> BadgerByte App Studios. <span data-i18n="f.rights">All rights reserved.</span></span><span data-i18n="f.made">Made with Swift-grade care 🦡</span></div>
+</footer>
+
+<script>
+(() => {
+  /* ---------------- i18n (EN / TR) ---------------- */
+  const TR = {"nav.talk": "Konuşalım", "hero.h1": "İşinizi ileri taşıyan<br>yazılımlar", "hero.p": "Mobil uygulamalar, web siteleri ve yapay zekâ destekli operasyon yazılımları — hızın, görünürlüğün ve ölçülebilir sonuçların önemli olduğu her yerde <span style=\"color:var(--accent-2)\">🦡</span>", "hero.cta": "İşlerimizi görün", "sl.1": "Byte boyutunda fikirler.", "sl.2": "Porsuk gibi azim.", "sl.3": "Tek stüdyo.", "in.hey": "Merhaba,<br>biz <em>BadgerByte</em>", "in.p1": "— İzmir'de bağımsız bir yazılım stüdyosuyuz. Baskı altında bile hızlı, temiz ve mevzuata uygun kalan mobil uygulamalar, web siteleri ve kurum içi yazılımlar tasarlıyor, geliştiriyor ve yayına alıyoruz.", "in.p2": "Şirketler için kendi iş kurallarınıza ve iş akışlarınıza göre yapay zekâyla otomatikleşen, kural tabanlı çözümler ve sizi ilgilendiren gelişmeleri takip eden izleme radarları geliştiriyoruz — bir çevre danışmanlık firması için yaptığımız, ilgili her değişikliği atanmış bir göreve dönüştüren mevzuat radarı gibi. Soğuk zincirde meyve-sebze ihracatı yapan bir firma için de ihracat ve İK radarları geliştiriyoruz.", "in.p3": "Çocuklar için eğlenceli bir öğrenme uygulamasından bir çevre danışmanlık firmasının kurum içi yapay zekâ platformuna kadar, geliştirdiğimiz her şeyde tek bir standardımız var: <i>kendi verilerimizi buna emanet eder miydik?</i>", "ct.1": "Yıldır mobil uygulama geliştiriyoruz", "ct.2": "Milyonlarca kullanıcı", "mo.1": "Düşün.", "mo.2": "Tasarla.", "mo.3": "Yayınla.", "mo.4": "byte byte.", "wk.huge": "İşlerimiz", "wk.h3": "Stüdyo işleri", "sv.eye": "Uzmanlık alanlarımız", "sv.h2": "Native ustalık, hibrit hız ve denetimlerden geçen mimari.", "sv.1": "<span class=\"n\">01 — MOBİL BANKACILIK &amp; YATIRIM</span><h3>Fintech uygulamaları</h3><p>Yatırım, kart ve alım-satım deneyimleri — emir ekranları, hisse detayları, piyasa verisi abonelikleri ve belge onay akışları.</p>", "sv.2": "<span class=\"n\">02 — MEVZUAT</span><h3>Uyum &amp; kimlik</h3><p>BDDK seviyesinde uyum için kural motoru tabanlı mimariler: düzenlemeye tabi işlemler için otomatik KYC, OCR ve çok faktörlü doğrulama.</p>", "sv.3": "<span class=\"n\">03 — GERÇEK ZAMANLI</span><h3>Canlı veri &amp; akış</h3><p>Yüksek frekanslı piyasa derinliği (Pay / VİOP) için dayanıklı durum yönetimi, yeniden bağlanma ve yük altında akıcı arayüzlü WebSocket altyapıları.</p>", "sv.4": "<span class=\"n\">04 — HİBRİT</span><h3>Native içinde React</h3><p>WKWebView üzerine gömülü React modülleri, native JS köprüleri ve güvenli çift yönlü deep-link yönlendirme — web hızında geliştirin, native hissi koruyun.</p>", "sv.5": "<span class=\"n\">05 — NATIVE</span><h3>iOS, iPadOS &amp; watchOS</h3><p>MVVM, VIPER veya Clean Swift ile Swift / SwiftUI / UIKit uygulamaları — widget'lar, Apple Watch, abonelikler, Kids Category ve App Store yayını.</p>", "sv.6": "<span class=\"n\">06 — MODERNİZASYON</span><h3>Yeniden tasarım &amp; geçiş</h3><p>Objective-C → Swift geçişleri, tasarım sistemi yenilemeleri, bileşen pod'ları, birim testleri ve Jenkins, SwiftLint &amp; SwiftGen ile CI.</p>", "sv.7": "<span class=\"n\">07 — KURUM İÇİ YAZILIM</span><h3>Yapay zekâ iş akışları &amp; radarlar</h3><p>Kendi iş kurallarınızı ve iş akışlarınızı yapay zekâyla otomatikleştiren web ve mobil kurum içi yazılımlar — kural tabanlı görev atama, onaylar ve ilgili değişiklikleri aksiyona dönüştüren izleme radarları.</p>", "sv.8": "<span class=\"n\">08 — WEB</span><h3>Web siteleri &amp; web uygulamaları</h3><p>Kurumsal web siteleri, landing page'ler ve web panelleri — hızlı, mobil uyumlu, SEO'ya hazır ve kolay güncellenebilir; ilk tasarımdan yayına kadar.</p>", "sv.9": "\n          <span class=\"n\">09 — ANALİTİK &amp; İÇGÖRÜ</span>\n          <h3>Trafik &amp; ziyaretçi analizi</h3>\n          <p>Web sitenizi ya da uygulamanızı sadece yayına almıyoruz — kimin, neden geldiğini de gösteriyoruz. Sitenize gelen trafiği net raporlarla sunuyoruz: ziyaretçilerinizin nereden geldiğini, işletmenize hangi kanallardan yöneldiklerini — arama, sosyal medya, reklamlar, yönlendirmeler ya da doğrudan — ve en çok hangi sayfaları ve bölümleri ziyaret ettiklerini. Her ziyaret ve form başvurusu kayıt altına alınır; neyin işe yaradığını görür, gerçek verilerle büyürsünüz.</p>\n        ", "sv.9l": "\n          <li><b>Trafik özeti</b><span>Ziyaretler, tekil ziyaretçiler ve zaman içindeki eğilimler</span></li>\n          <li><b>Ziyaretçi konumları</b><span>Ziyaretçilerinizin geldiği ülke ve şehirler</span></li>\n          <li><b>Edinme kanalları</b><span>Arama, sosyal medya, reklam, yönlendirme ve doğrudan</span></li>\n          <li><b>En çok ziyaret edilenler</b><span>En çok görüntülenen sayfa ve bölümler, ziyaretçilerin ayrıldığı yerler</span></li>\n          <li><b>Başvurular &amp; kayıtlar</b><span>Form başvuruları, aramalar ve tıklamalar kayıt altında ve raporlu</span></li>\n          <li><b>Aylık raporlar</b><span>Sade bir dille içgörüler ve sonraki adımlar</span></li>\n        ", "pr.h2": "Nasıl çalışıyoruz", "why.h2": "Neden biz", "pr.1": "<span class=\"num\">01.</span><span class=\"name\">Keşif &amp; analiz</span><span class=\"desc\">İhtiyaçlarınızı dinliyor; hedeflerinizi, kullanıcılarınızı, iş kurallarınızı ve teknik gereksinimleri çıkarıyoruz.</span><span class=\"when\">1. hafta</span>", "pr.2": "<span class=\"num\">02.</span><span class=\"name\">Strateji &amp; planlama</span><span class=\"desc\">Kapsamı belirliyor, teknolojiyi seçiyor — native, hibrit, web ya da yapay zekâ — ve zaman planını birlikte oluşturuyoruz.</span><span class=\"when\">1–2. hafta</span>", "pr.3": "<span class=\"num\">03.</span><span class=\"name\">Tasarım &amp; prototip</span><span class=\"desc\">UI/UX tasarımlarını ve tıklanabilir prototipi hazırlıyor, onayınızla geliştirmeye geçiyoruz.</span><span class=\"when\">2–3. hafta</span>", "pr.4": "<span class=\"num\">04.</span><span class=\"name\">Geliştirme &amp; test</span><span class=\"desc\">Temiz mimari, yapay zekâ destekli kod incelemeleri, sürekli test ve haftalık ilerleme raporları.</span><span class=\"when\">2 haftalık sprintler</span>", "pr.5": "<span class=\"num\">05.</span><span class=\"name\">Yayın &amp; lansman</span><span class=\"desc\">App Store'a, web'e ya da kendi sunucularınıza; performans ve güvenlik kontrolleriyle yayına alıyoruz.</span><span class=\"when\">Lansman</span>", "pr.6": "<span class=\"num\">06.</span><span class=\"name\">Destek &amp; büyüme</span><span class=\"desc\">Yayından sonra bakım, izleme, optimizasyon ve yeni özelliklerle yanınızdayız.</span><span class=\"when\">Sürekli</span>", "why.1": "<span class=\"num\">01.</span><span class=\"name\">5+ yıl deneyim</span><span class=\"desc\">Bankacılık, havacılık, harita ve akıllı ev alanlarında milyonlarca kişinin kullandığı uygulamalar — startup'tan kurumsala.</span><span class=\"when\">2022'den beri</span>", "why.2": "<span class=\"num\">02.</span><span class=\"name\">Uçtan uca çözüm</span><span class=\"desc\">Fikir ve tasarımdan App Store yayınına, web sitelerine ve kurum içi kuruluma — tek ekip, tek muhatap.</span><span class=\"when\">Fikir → yayın</span>", "why.3": "<span class=\"num\">03.</span><span class=\"name\">Şeffaf süreç</span><span class=\"desc\">Haftalık raporlar, ürününüzü geliştiren mühendise doğrudan erişim, gizli maliyet yok.</span><span class=\"when\">Haftalık</span>", "why.4": "<span class=\"num\">04.</span><span class=\"name\">Mevzuata hazır</span><span class=\"desc\">Bankacılık mevzuatında kanıtlanmış mimari — denetimlerden geçecek şekilde kurulmuş KYC, OCR ve çok faktörlü akışlar.</span><span class=\"when\">Fintech seviyesi</span>", "why.5": "<span class=\"num\">05.</span><span class=\"name\">Güncel teknoloji</span><span class=\"desc\">Swift, SwiftUI, UIKit, React, WebSocket, Next.js, FastAPI ve Claude AI — projenize en uygun olanı seçiyoruz.</span><span class=\"when\">Native · Web · AI</span>", "why.6": "<span class=\"num\">06.</span><span class=\"name\">Teslim sonrası destek</span><span class=\"desc\">Proje teslimle bitmiyor; uzun vadeli teknik partneriniz olarak yanınızdayız.</span><span class=\"when\">Sürekli</span>", "ai.eye": "AI Studio · Claude ile", "ai.h2": "Çeyreklerde değil,<br><span>haftalarda yayında.</span>", "ai.p": "Kıdemli mobil mühendisliğini her gün birlikte çalıştığımız Claude ile birleştiriyoruz — daha hızlı geliştirmek, daha derin test etmek ve ürününüze gerçek yapay zekâ özellikleri eklemek için.", "ai.1": "<b>Yapay zekâ ile hızlanan geliştirme</b><p>Claude Code'u eş programcı olarak kullanarak fikirden App Store'a: özellikler, refactor'lar, SwiftUI ekranları ve Supabase backend'leri on kişilik bir ajans hızında.</p>", "ai.2": "<b>Uygulamanızda yapay zekâ özellikleri</b><p>Claude API üzerine kurulu sohbet asistanları, akıllı arama, özetleme, belge anlama ve içerik üretimi — native, gizliliğe saygılı ve markanıza uygun.</p>", "ai.3": "<b>Ses &amp; içerik üretimi</b><p>Her ekran için yapay zekâ seslendirmeleri, anlatımlar ve yerelleştirilmiş metinler — Minik Alim'in tüm seslendirme kadrosu bu şekilde üretildi.</p>", "ai.4": "<b>Tasarım ↔ kod</b><p>Figma tasarımları SwiftUI'a, canlı ekranlar da Figma'ya aktarılır; tasarım ve kod birbirinden hiç kopmaz.</p>", "ai.5": "<b>Otomatik QA &amp; kod incelemesi</b><p>Her değişiklikte yapay zekâ kod incelemesi, simülatörde uçtan uca test ve eşzamanlılık kontrolleri — kullanıcılarınıza ulaşmadan önce.</p>", "ai.6": "<b>Lansman kiti &amp; otomasyon</b><p>App Store ekran görüntüleri, gizlilik ve kullanım koşulları sayfaları, bunun gibi tanıtım siteleri ve sizin yerinize web'i ve araçlarınızı izleyen yapay zekâ ajanları — ilgili her değişikliği atanmış bir göreve dönüştüren, geliştirdiğimiz kurum içi mevzuat radarı gibi.</p>", "cta.h2": "Birlikte<br><span>geliştirelim.</span>", "cta.p": "Bir uygulama fikriniz, eski bir kod tabanınız ya da yetişmesi gereken bir işiniz mi var? Anlatın — bir gün içinde dönüyoruz.", "cta.btn": "Proje başlat", "c.h2": "Projenizi konuşalım!", "c.first": "İsim <i>*</i>", "c.last": "Soyisim <i>*</i>", "c.email": "E-posta <i>*</i>", "c.phone": "Telefon", "c.msg": "Mesaj", "ph.first": "Ahmet", "ph.last": "Yılmaz", "ph.email": "ornek@mail.com", "ph.message": "Projenizi kısaca anlatın: ne tür bir hizmet arıyorsunuz, tahmini bütçeniz ve zaman planınız nedir?", "c.consent": "Kişisel verilerimin <a href=\"privacy.html\" target=\"_blank\">Gizlilik Politikası</a> kapsamında işlenmesine izin veriyorum.", "c.send": "Gönder", "c.eye": "/BadgerByte ile tanışın/", "c.title": "İletişim", "c.h.phone": "Telefon", "c.h.email": "E-posta", "c.h.office": "Ofis", "f.studio": "STÜDYO", "f.follow": "TAKİP EDİN", "f.hello": "MERHABA DEYİN", "f.office": "OFİS", "f.work": "İşlerimiz", "f.sol": "Çözümler", "f.proc": "Nasıl çalışıyoruz", "f.why": "Neden biz", "f.about": "Hakkımızda", "f.aboutp": "BadgerByte App Studios; insanların her gün kullandığı ve güvendiği mobil uygulamalar, web siteleri ve yapay zekâ destekli kurum içi yazılımlar geliştiren bağımsız bir yazılım stüdyosudur.", "f.rights": "Tüm hakları saklıdır.", "f.made": "Swift titizliğiyle yapıldı 🦡", "_title": "BadgerByte App Studios — İşinizi ileri taşıyan yazılımlar", "_desc": "BadgerByte App Studios, İzmir'de bağımsız bir yazılım stüdyosu: mobil uygulamalar, web siteleri ve kurum içi yazılımlar — şirketlere özel yapay zekâ ile otomatikleşen, kural tabanlı iş akışı çözümleri ve izleme radarları dahil.", "_all": "Tümü", "_formBad": "Lütfen zorunlu alanları doldurun ve gizlilik politikasını onaylayın.", "_formOk": "E-posta uygulamanız mesaj hazır şekilde açılıyor — sadece gönderin. Teşekkürler!", "_subject": "Proje talebi — ", "_name": "İsim", "_email": "E-posta", "_phone": "Telefon", "wd.1": "<span class=\"dl-num\">01.</span><h3>Web geliştirme ve modern arayüzler</h3><div class=\"dl-body\"><p>Sadece güzel görünen değil, hızlı açılan ve ziyaretçiyi müşteriye çeviren web projeleri geliştiriyoruz. Kurumsal sitelerden kapsamlı web uygulamalarına, markanızın dijital vitrinini en yüksek performansla kuruyoruz.</p><ul><li><b>Teknik SEO temeli:</b> Arama motorlarının ve yapay zekâ botlarının zahmetsizce tarayabildiği temiz, semantik kod.</li><li><b>Hız ve performans:</b> Core Web Vitals kriterlerini karşılayan, milisaniyeler içinde açılan sayfalar.</li><li><b>Her cihaza uyumlu modern tasarım:</b> Kullanıcı deneyimini merkeze alan, her ekranda kusursuz çalışan arayüzler.</li></ul></div>", "wd.2": "<span class=\"dl-num\">02.</span><h3>Mobil uygulama geliştirme (iOS &amp; Android)</h3><div class=\"dl-body\"><p>Milyonlarca kişinin kullandığı uygulamaların arkasındaki deneyimle; yüksek performanslı native ve cross-platform mobil uygulamalar, akıcı ve modern arayüzlerle geliştiriyoruz.</p><ul><li><b>Özel mimari ve entegrasyonlar:</b> GPS, sensörler ve kamera gibi cihaz donanımlarıyla sorunsuz konuşan, sağlam veri mimarisine sahip uygulamalar.</li><li><b>Kullanıcı deneyimi (UI/UX):</b> Güncel tasarım standartlarında, akıcı ve sezgisel ekranlar.</li><li><b>Uçtan uca yayın süreci:</b> İlk fikirden App Store ve Google Play yayınına, mağaza optimizasyonu (ASO) dahil tam destek.</li></ul></div>", "wd.3": "<span class=\"dl-num\">03.</span><h3>Özel yazılım çözümleri</h3><div class=\"dl-body\"><p>Hazır paketlerin yetmediği yerde, tamamen sizin iş süreçlerinize ve hedeflerinize göre şekillenen, ölçeklenebilir yazılım mimarileri tasarlıyoruz.</p><ul><li><b>Ölçeklenebilir altyapı:</b> Kullanıcı sayınız ve veri trafiğiniz büyüdükçe aynı hızla çalışmaya devam eden sistemler.</li><li><b>Güvenli ve modüler kod:</b> Yeni modüllere ve güncellemelere her zaman açık, yüksek güvenlikli yapı.</li><li><b>Sistem entegrasyonları (API):</b> Farklı platform ve yazılımlarınızın hızlı ve güvenli veri alışverişi yapmasını sağlayan köprüler.</li></ul></div>", "wd.4": "<span class=\"dl-num\">04.</span><h3>Yapay zekâ (AI) ve iş akışı otomasyonları</h3><div class=\"dl-body\"><p>Ekibinizin zamanını alan, elle yapılan ve tekrar eden işleri geride bırakıyor; işletmenizi yapay zekâ ve akıllı otomasyonlarla hızlandırıyoruz.</p><ul><li><b>Büyük dil modeli (LLM) entegrasyonları:</b> Ürün ve hizmetlerinize özel akıllı asistanlar, içerik üreticiler ve veri analiz araçları.</li><li><b>Gelişmiş iş akışı otomasyonları:</b> n8n, Zapier ve özel webhook'larla yazılımlarınızı birbirine bağlayan, kendi kendine çalışan senaryolar.</li><li><b>Verimlilik artışı:</b> İnsan hatasını en aza indiren, operasyon maliyetlerini düşüren akıllı sistemler.</li></ul></div>", "wd.5": "<span class=\"dl-num\">05.</span><h3>Arama motoru optimizasyonu (SEO &amp; GEO)</h3><div class=\"dl-body\"><p>Sizi arayan müşterilerin size ulaşmasını sağlıyoruz — yalnızca klasik Google aramalarında değil, yapay zekâ destekli arama motorlarında (GEO) da alanınızda otorite olmanız için.</p><ul><li><b>Anahtar kelime stratejisi:</b> Sektörünüzde en çok dönüşüm getiren arama terimlerini bulup hedefliyoruz.</li><li><b>İçerik ve otorite:</b> Kullanıcının niyetine birebir yanıt veren, sitenizi alanında başvurulan bir kaynağa dönüştüren içerikler.</li><li><b>Yerel ve global görünürlük:</b> Bölgenizdeki aramalarda öne çıkın, organik trafiğinizi geniş ölçekte büyütün.</li></ul></div>", "wd.6": "<span class=\"dl-num\">06.</span><h3>Performans pazarlama ve Google Ads</h3><div class=\"dl-body\"><p>Reklam bütçenizi bir masraf olmaktan çıkarıp yatırıma dönüştürüyoruz. Veriyle ve sürekli optimizasyonla hedef kitlenizi müşteriye çeviren kampanyalar yönetiyoruz.</p><ul><li><b>Veriye dayalı kampanya kurulumu:</b> Arama ağı, görüntülü reklam, Performance Max (PMax) ve yeniden pazarlama kampanyalarının stratejik kurulumu.</li><li><b>Bütçe ve TBM optimizasyonu:</b> Bütçenizin boşa gitmesini önleyen, en düşük maliyetle en yüksek getiriyi (ROI) hedefleyen günlük ayarlamalar.</li><li><b>A/B testleri ve dönüşüm takibi:</b> Reklamları ve açılış sayfalarını sürekli test ederek stratejiyi geliştirme.</li></ul></div>", "wd.eye": "Hizmetler", "wd.h2": "Fikrinizi büyüyen bir dijital ürüne dönüştürüyoruz.", "wd.lead": "Web, mobil, özel yazılım, yapay zekâ ve büyüme — hepsi tek stüdyoda, tek muhatapla.", "nav.svc": "Hizmetler", "f.svc": "Hizmetler", "map.addr": "Kazımdirik, Üniversite Cd. Ağaçlı Yol No: 37-39, Bornova/İzmir", "map.open": "Haritada aç", "f.pricing": "Fiyatlandırma"};
+  const APP_TR = {"minik": {"short": "Çocuklar için öğrenme uygulaması", "cat": "Çocuk & Eğitim", "meta": "Kendi ürünümüz · 2026", "desc": "Kendi App Store ürünümüz: 4–12 yaş çocuklar için neşeli bir İslami öğrenme uygulaması — elif-ba, sureler, peygamberler, kelime avı oyunları, günlük seriler, ana ekran widget'ları ve Kids Category için ebeveyn kilidi.", "stack": ["SwiftUI", "Supabase", "StoreKit 2", "WidgetKit", "Seslendirme"]}, "radar": {"name": "Mevzuat Radarı", "short": "Kurum içi yapay zekâ operasyon platformu · web + mobil", "cat": "Kurum içi uygulamalar", "meta": "Müşteri · Çevre danışmanlık firması · 2026", "desc": "Bir çevre danışmanlık firması için web ve mobilde çalışan, kurum içi yapay zekâ operasyon platformu. Ekibin mevzuat değişikliklerini kaçırmamasını ve önemli olanın takip edilebilir işlere dönüşmesini sağlıyor.", "stack": ["Yapay zekâ otomasyonu", "Claude API", "Web uygulaması", "Mobil uygulama"]}, "syncword": {"short": "Kelime uygulaması", "cat": "Mobil uygulamalar", "meta": "Kendi ürünümüz", "desc": "SyncWord, BadgerByte ekibinin kendi bünyesinde tasarlayıp geliştirdiği ve yayınladığı mobil uygulamalarımızdan biri."}, "export": {"name": "İhracat Radarı", "short": "Yapay zekâ destekli dış ticaret uyum sistemi · web + mobil", "cat": "Kurum içi uygulamalar", "meta": "Müşteri · Soğuk zincir meyve-sebze ihracatçısı · 2026", "desc": "Soğuk zincirde meyve-sebze ihracatı yapan bir firma için yapay zekâ ile otomatikleşen web ve mobil sistem. Ekibi uluslararası ticaretteki gelişmeler ve bunların ürünlerine ve pazarlarına etkisi konusunda güncel tutuyor.", "stack": ["Yapay zekâ otomasyonu", "Claude API", "Web uygulaması", "Mobil uygulama"]}, "hr": {"name": "İK Radarı", "short": "İK politikaları için kurum içi yapay zekâ radarı · web + mobil", "cat": "Kurum içi uygulamalar", "meta": "Müşteri · Soğuk zincir meyve-sebze ihracatçısı · 2026", "desc": "Aynı firmanın İK ekibi için kurum içi web ve mobil radar; şirket içi politikaların değişen mevzuatla uyumlu kalmasına yardımcı oluyor.", "stack": ["Yapay zekâ otomasyonu", "Claude API", "Web uygulaması", "Mobil uygulama"]}};
+  const qsLang = new URLSearchParams(location.search).get('lang');
+  let lang = (qsLang === 'tr' || qsLang === 'en') ? qsLang : (localStorage.getItem('bb-lang') || ((navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en'));
+  const T = (k, en) => lang === 'tr' ? (TR[k] ?? en) : en;
+  const tx = (o, f, trMap, key) => (lang === 'tr' && trMap[key] && trMap[key][f] !== undefined) ? trMap[key][f] : o[f];
+  const i18nEls = [...document.querySelectorAll('[data-i18n]')];
+  i18nEls.forEach(e => e.dataset.en = e.innerHTML);
+  const phEls = [...document.querySelectorAll('[data-i18n-ph]')];
+  phEls.forEach(e => e.dataset.enPh = e.placeholder);
+  const metaDesc = document.querySelector('meta[name="description"]'), enTitle = document.title, enDesc = metaDesc ? metaDesc.content : '';
+
+  /* ---------------- App data ---------------- */
+  const apps = [
+    {id:'minik', org:'studio', role:'', name:'Minik Alim', short:'Kids learning app', cat:'Kids & Education', meta:'Our product · 2026', img:'assets/minik-alim.png',
+     desc:'Our own App Store product: a joyful Islamic learning app for 4–12 year olds — alphabet, surahs, prophets, word-hunt games, streaks, home screen widgets and a parental gate built for the Kids Category.',
+     stack:['SwiftUI','Supabase','StoreKit 2','WidgetKit','Voice-over audio']},
+    {id:'radar', org:'studio', role:'', name:'Regulation Radar', short:'In-house AI operations platform · web + mobile', cat:'In-house apps', meta:'Client · Environmental consultancy · 2026', img:'assets/icons/regulation-radar.svg',
+     desc:'An in-house AI operations platform for an environmental consultancy, on web and mobile. It keeps the team on top of regulatory changes and turns what matters into clear, trackable work.',
+     stack:["AI automation", "Claude API", "Web app", "Mobile app"]},
+    {id:'export', org:'studio', role:'', name:'Export Radar', short:'AI-automated trade compliance system · web + mobile', cat:'In-house apps', meta:'Client · Cold-chain fresh produce exporter · 2026', img:'assets/icons/export-radar.svg',
+     desc:'An AI-automated web and mobile system for a cold-chain fresh produce exporter. It keeps the team up to date on the international trade landscape and what it means for their products and markets.',
+     stack:["AI automation", "Claude API", "Web app", "Mobile app"]},
+    {id:'hr', org:'studio', role:'', name:'HR Radar', short:'In-house AI radar for HR policy · web + mobile', cat:'In-house apps', meta:'Client · Cold-chain fresh produce exporter · 2026', img:'assets/icons/hr-radar.svg',
+     desc:'An in-house web and mobile radar for the same company’s HR team, helping keep internal policies in step with a changing regulatory environment.',
+     stack:["AI automation", "Claude API", "Web app", "Mobile app"]},
+    {id:'syncword', org:'studio', role:'', name:'SyncWord', short:'Word app', cat:'Mobile apps', meta:'Our product', img:'assets/icons/syncword.svg',
+     desc:'SyncWord is one of our own mobile apps, designed, built and shipped in-house by the BadgerByte team.',
+     stack:['iOS','Swift']},
+    {id:'orders', org:'icon', img:'assets/icons/orders.svg', name:''},
+    {id:'depth', org:'icon', img:'assets/icons/depth.svg', name:''},
+    {id:'academy', org:'icon', img:'assets/icons/academy.svg', name:''},
+    {id:'kyc', org:'icon', img:'assets/icons/kyc.svg', name:''},
+    {id:'cards', org:'icon', img:'assets/icons/cards.svg', name:''},
+    {id:'crew', org:'icon', img:'assets/icons/crew.svg', name:''},
+    {id:'goal', org:'icon', img:'assets/icons/goal.svg', name:''},
+    {id:'maps', org:'icon', img:'assets/icons/maps.svg', name:''},
+    {id:'life', org:'icon', img:'assets/icons/life.svg', name:''},
+  ];
+  // extra decorative icons for the wall
+  const deco = ['watch','sign','growth'].map(k => ({img:`assets/icons/${k}.svg`, name:''})).concat({img:'assets/brand/app-icon.png', name:'BadgerByte'});
+  // devices with dashboard screens — we build for every screen, not just phones
+  const devices = ['macbook','display','server','web','macmini','tablet'].map(k => ({img:`assets/icons/device-${k}.svg`, name:''}));
+  const all = apps.concat(deco);
+  // mix: every third tile is a device
+  const mixed = (n, offset = 0) => { const out = []; let d = offset, o = offset; for (let i = 0; i < n; i++) out.push(i % 3 === 1 ? devices[d++ % devices.length] : all[(o++ * 5) % all.length]); return out; };
+
+  const iconHTML = a => `<div class="app"><img src="${a.img}" alt="${a.name||''}" draggable="false"></div>`;
+
+  /* ---------------- Splash ---------------- */
+  const word = 'BadgerByte';
+  document.getElementById('splashWord').innerHTML = [...word].map((c,i)=>`<span class="${i<6?'b':''}" style="transition-delay:${.15+i*.04}s">${c}</span>`).join('');
+  const splash = document.getElementById('splash');
+  const finishSplash = () => {
+    splash.classList.add('done');
+    document.body.classList.remove('locked');
+    document.body.classList.add('ready');
+    setTimeout(() => { tState.forEach(t => t.el.classList.add('live')); live = true; pickFlyers(); }, 1700);
+  };
+  window.addEventListener('load', () => {
+    setTimeout(() => splash.classList.add('show-logo'), 700);
+    setTimeout(finishSplash, 2300);
+  });
+  setTimeout(finishSplash, 5000); // safety
+
+  /* ---------------- Rain ---------------- */
+  const cv = document.getElementById('rain'), ctx = cv.getContext('2d');
+  let W, H, drops = [];
+  const resize = () => {
+    W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio;
+    drops = Array.from({length: Math.round(innerWidth/14)}, () => newDrop(true));
+  };
+  const newDrop = (any) => ({x: Math.random()*W, y: any ? Math.random()*H : -40, l: (20+Math.random()*60)*devicePixelRatio, v:(.6+Math.random()*1.6)*devicePixelRatio, a:.05+Math.random()*.22});
+  const tick = () => {
+    ctx.clearRect(0,0,W,H);
+    for (const d of drops) {
+      const gr = ctx.createLinearGradient(d.x,d.y,d.x,d.y+d.l);
+      gr.addColorStop(0,'rgba(111,125,255,0)'); gr.addColorStop(1,`rgba(111,125,255,${d.a * .7})`);
+      ctx.fillStyle = gr; ctx.fillRect(d.x, d.y, devicePixelRatio, d.l);
+      d.y += d.v; if (d.y > H) Object.assign(d, newDrop(false));
+    }
+    requestAnimationFrame(tick);
+  };
+  addEventListener('resize', resize); resize(); tick();
+
+  /* ---------------- Hero wall ---------------- */
+  const wall = document.getElementById('wall');
+  let html = '';
+  const wallTiles = (() => { const t = []; let d = 0, o = 0; for (let i = 0; i < 42; i++) { const row = Math.floor(i / 7), col = i % 7; t.push((col + row) % 3 === 1 ? devices[d++ % devices.length] : all[(o++ * 5 + row) % all.length]); } return t; })();
+  for (let i = 0; i < 42; i++) {
+    const a = wallTiles[i];
+    const z = Math.round(Math.random()*60);
+    html += `<div class="tile" style="--z:${z}px;transition-delay:${.3 + (i%7)*.05 + Math.floor(i/7)*.04}s">${iconHTML(a)}</div>`;
+  }
+  wall.innerHTML = html;
+  /* Hover: tilt the wall and push / lift the tiles under the cursor */
+  const tiles = [...wall.children];
+  const tState = tiles.map(el => ({el, z:+el.style.getPropertyValue('--z').replace('px',''), cx:0, cy:0, lx:0, ly:0, lz:0, s:1, gone:false}));
+  let mx = -9999, my = -9999, hx = 0, hy = 0, cxT = 0, cyT = 0, live = false;
+  const measureTiles = () => tState.forEach(t => { const r = t.el.getBoundingClientRect(); t.cx = r.left + r.width/2; t.cy = r.top + r.height/2 + scrollY; t.w = r.width; });
+  addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; hx = mx/innerWidth - .5; hy = my/innerHeight - .5; });
+  document.addEventListener('mouseleave', () => { mx = my = -9999; hx = hy = 0; });
+  const hoverLoop = () => {
+    cxT += (hx - cxT) * .08; cyT += (hy - cyT) * .08;
+    wall.style.transform = `rotateY(${-28 + cxT*14}deg) rotateX(${12 - cyT*10}deg) rotateZ(-4deg)`;
+    if (live && scrollY < innerHeight * 1.2) {
+      const R = Math.max(220, innerWidth * .16);
+      tState.forEach(t => {
+        if (t.gone) return;
+        const dx = t.cx - mx, dy = (t.cy - scrollY) - my, d = Math.hypot(dx, dy);
+        const f = d < R ? Math.pow(1 - d / R, 2) : 0;
+        const gx = d ? dx / d * f * 26 : 0, gy = d ? dy / d * f * 26 : 0;
+        t.lx += (gx - t.lx) * .14; t.ly += (gy - t.ly) * .14; t.lz += (f * 120 - t.lz) * .14; t.s += ((1 + f * .14) - t.s) * .14;
+        t.el.style.transform = `translate3d(${t.lx.toFixed(1)}px,${t.ly.toFixed(1)}px,${(t.z + t.lz).toFixed(1)}px) scale(${t.s.toFixed(3)}) rotateZ(${(-t.lx * .25).toFixed(1)}deg)`;
+        t.el.classList.toggle('hot', f > .35);
+      });
+    }
+    requestAnimationFrame(hoverLoop);
+  };
+  requestAnimationFrame(hoverLoop);
+
+  /* ---------------- Scroll helpers ---------------- */
+  const progress = el => {
+    const r = el.getBoundingClientRect();
+    return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+  };
+  const lerp = (a,b,t) => a + (b-a)*t;
+  const ease = t => 1 - Math.pow(1-t, 3);
+
+  /* Slogan flyers: scattered → cluster on the right */
+  const sloganSec = document.getElementById('slogan'), sloganStick = document.getElementById('sloganStick');
+  const flyLayer = document.createElement('div'); flyLayer.className = 'fly-layer'; document.body.appendChild(flyLayer);
+  const targets = [ // grid cells (col,row) relative to cluster origin
+    // a pixel "B": 4 columns × 5 rows
+    // the two bowls sit inward (2.5) so they tuck under the top/middle/bottom bars
+    [0,0],[1,0],[2,0],
+    [0,1],[2.5,1],
+    [0,2],[1,2],[2,2],
+    [0,3],[2.5,3],
+    [0,4],[1,4],[2,4]
+  ];
+  // the 13 flyers are real wall tiles: they leave the wall and draw the "B"
+  let flyers = [];
+  const pickFlyers = () => {
+    tState.forEach(t => { t.gone = false; t.el.style.opacity = ''; });
+    const prev = tState.map(t => t.el.style.transform); tState.forEach(t => t.el.style.transform = `translateZ(${t.z}px)`);
+    measureTiles();
+    tState.forEach((t, i) => t.el.style.transform = prev[i]);
+    const vis = tState.filter(t => t.cx > innerWidth * (innerWidth < 900 ? .08 : .5) && t.cx < innerWidth - t.w * .6 && t.cy > t.w && t.cy < innerHeight - t.w * .4);
+    const pool = vis.length >= 13 ? vis : tState.slice().sort((a, b) => b.cx - a.cx);
+    // spread the picks over the pool (sorted by row then column) so they come from all over the wall
+    const sorted = pool.slice().sort((a, b) => a.cy - b.cy || a.cx - b.cx);
+    const key = t => (t.el.querySelector('img') || {}).src;
+    const uniq = []; const seen = new Set();
+    for (const t of sorted) { if (!seen.has(key(t))) { seen.add(key(t)); uniq.push(t); } }
+    const src = uniq.length >= 13 ? uniq : sorted;
+    const chosen = Array.from({length: 13}, (_, i) => src[Math.floor(i * src.length / 13)]);
+    flyLayer.innerHTML = '';
+    flyers = chosen.map((t, i) => {
+      const el = document.createElement('div'); el.className = 'flyer'; el.innerHTML = t.el.innerHTML; flyLayer.appendChild(el);
+      return {el, tile: t, t: targets[i], rot: (i % 2 ? 1 : -1) * (6 + (i * 7) % 14)};
+    });
+    onScroll();
+  };
+  const sloganLines = [...sloganSec.querySelectorAll('h2 span')];
+
+  /* Counter orbit */
+  const countSec = document.getElementById('count'), countStick = document.getElementById('countStick');
+  const bigNum = document.getElementById('bigNum');
+  const orbitIcons = apps.slice(0, 9).concat(devices.slice(0, 5));
+  const orbiters = orbitIcons.map((a,i) => {
+    const el = document.createElement('div');
+    el.className = 'orbit-item';
+    el.innerHTML = iconHTML(a);
+    countStick.appendChild(el);
+    return {el, phase: i/orbitIcons.length * Math.PI*2, ring: i%2 ? 1 : .78};
+  });
+
+  const navEl = document.querySelector('nav');
+  const onScroll = () => {
+    navEl.classList.toggle('solid', scrollY > 40);
+    // hero blur as it leaves
+    const hero = document.getElementById('hero');
+    const hp = Math.min(1, Math.max(0, scrollY / innerHeight));
+    hero.classList.add('blurred');
+    hero.style.setProperty('--blur', (hp*14)+'px');
+    hero.style.setProperty('--op', 1 - hp*.9);
+
+    // slogan
+    const sp = progress(sloganSec);
+    sloganLines.forEach(s => s.classList.toggle('on', sp >= +s.dataset.at));
+    const mobile = innerWidth < 900;
+    const size = flyers.length ? flyers[0].el.offsetWidth : 70, step = size * 1.22;
+    const bw = 2.5*step + size, bh = 4*step + size;
+    const ox = mobile ? (innerWidth - bw) / 2 : innerWidth*.56 + (innerWidth*.44 - bw) / 2 - 20;
+    const textBottom = sloganStick.querySelector('h2').getBoundingClientRect().bottom - sloganStick.getBoundingClientRect().top;
+    const oy = mobile ? textBottom + Math.max(16, (innerHeight - textBottom - bh) / 2) : (innerHeight - bh) / 2;
+    const stickTop = sloganStick.getBoundingClientRect().top;
+    const span = sloganSec.offsetTop + (sloganSec.offsetHeight - innerHeight) * .55;
+    const gp = live ? scrollY / span : 0;
+    flyers.forEach((f,i) => {
+      const k = Math.min(1, Math.max(0, (gp - .04 - i*.022) / .62)), t = ease(k);
+      const T = f.tile, sc0 = T.w / size;
+      const sx = T.cx - T.w/2, sy = T.cy - T.w/2 - scrollY;            // where the tile sits on the wall now
+      const tx2 = ox + f.t[0]*step, ty2 = stickTop + oy + f.t[1]*step;  // its cell in the "B"
+      const arc = Math.sin(t * Math.PI) * (mobile ? 40 : 90) * (i % 2 ? 1 : -1);
+      const x = lerp(sx, tx2, t) + arc * .4, y = lerp(sy, ty2, t) - Math.abs(arc);
+      const flying = k > 0;
+      T.gone = flying; T.el.style.opacity = flying ? 0 : '';
+      f.el.style.opacity = flying ? 1 : 0;
+      f.el.style.transform = `translate(${x}px,${y}px) rotate(${lerp(f.rot,0,t) * Math.sin(Math.min(1,t*1.5) * Math.PI)}deg) scale(${lerp(sc0,1,t)})`;
+    });
+
+    // counter
+    const cp = progress(countSec);
+    const yrs = Math.round(ease(Math.min(1, cp*2)) * 5); bigNum.textContent = yrs + (yrs === 5 ? '+' : '');
+    const rx = Math.min(innerWidth*.42, 620), ry = innerHeight*.36;
+    orbiters.forEach(o => {
+      const ang = o.phase + cp * Math.PI * 1.6;
+      const x = Math.cos(ang) * rx * o.ring, y = Math.sin(ang) * ry * o.ring;
+      const depth = (Math.sin(ang) + 1) / 2; // 0 back, 1 front
+      const appear = Math.min(1, cp * 4);
+      o.el.style.transform = `translate(-50%,-50%) translate(${x*appear}px,${y*appear}px) scale(${.55 + depth*.55})`;
+      o.el.style.opacity = (.25 + depth*.75) * appear;
+      o.el.style.zIndex = depth > .5 ? 3 : 1;
+      o.el.style.filter = `blur(${(1-depth)*2.5}px)`;
+    });
+  };
+  addEventListener('scroll', onScroll, {passive:true});
+  let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => live ? pickFlyers() : onScroll(), 150); });
+  onScroll();
+
+  /* Reveal on view */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.2});
+  document.querySelectorAll('.reveal, .motto').forEach(el => io.observe(el));
+
+
+  /* ---------------- Work list ---------------- */
+  const studio = apps.filter(a => a.org === 'studio');
+  const cats = ['All', ...new Set(studio.map(a => a.cat))];
+  const chips = document.getElementById('chips'), rows = document.getElementById('rows'), count = document.getElementById('workCount');
+  const renderWork = () => {
+  const catName = c => c === 'All' ? T('_all', 'All') : tx(studio.find(a => a.cat === c), 'cat', APP_TR, studio.find(a => a.cat === c).id);
+  chips.innerHTML = cats.map((c,i) => `<button class="chip${i?'':' active'}" data-c="${c}">${catName(c)}</button>`).join('');
+  rows.innerHTML = studio.map(a => `
+    <div class="row" data-c="${a.cat}">
+      <button class="row-main" aria-expanded="false">
+        ${iconHTML(a)}
+        <h4>${tx(a,'name',APP_TR,a.id)}<small>${tx(a,'short',APP_TR,a.id)}</small></h4>
+        <span class="tag">${tx(a,'cat',APP_TR,a.id)}</span>
+        <span class="meta">${tx(a,'meta',APP_TR,a.id)}</span>
+        <span class="arrow"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </button>
+      <div class="row-detail"><div><p>${tx(a,'desc',APP_TR,a.id)}</p><div class="stack">${tx(a,'stack',APP_TR,a.id).map(s=>`<span>${s}</span>`).join('')}</div></div></div>
+    </div>`).join('');
+  count.textContent = studio.length;
+  };
+  chips.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === b));
+    let n = 0;
+    rows.querySelectorAll('.row').forEach(r => { const show = b.dataset.c === 'All' || r.dataset.c === b.dataset.c; r.classList.toggle('hide', !show); n += show; });
+    count.textContent = n;
+  });
+  rows.addEventListener('click', e => {
+    const m = e.target.closest('.row-main'); if (!m) return;
+    const row = m.parentElement, open = !row.classList.contains('open');
+    row.classList.toggle('open', open); m.setAttribute('aria-expanded', open);
+  });
+
+  /* Marquee */
+  const tech = ['SWIFT','SWIFTUI','KOTLIN','JETPACK COMPOSE','KOTLIN MULTIPLATFORM','REACT NATIVE','FLUTTER','REACT','NEXT.JS','TYPESCRIPT','NODE.JS','FASTAPI','DOCKER','CI/CD','GITHUB ACTIONS','FASTLANE','JENKINS','UIKIT','ANDROID','VIPER','CLEAN SWIFT','MVVM','FIREBASE','SUPABASE','POSTGRESQL','WEBSOCKET','STOREKIT','WIDGETKIT','WATCHOS','SWIFTLINT','CLAUDE API'];
+  document.getElementById('marquee').innerHTML = tech.concat(tech).map(t => `<span>${t}</span>`).join('');
+
+
+  /* AI terminal typing */
+  const term = document.getElementById('term');
+  const scriptEn = [
+    ['p','> '],['t','Build a SwiftUI paywall with a 3-day trial\n'],
+    ['c','  reading StoreKit config, design system…\n'],
+    ['ok','  ✓ '],['t','PaywallView.swift  +212\n'],['ok','  ✓ '],['t','SubscriptionStore.swift  +148\n'],['ok','  ✓ '],['t','12 tests passing\n\n'],
+    ['p','> '],['t','Narrate 40 lessons in a warm kids voice\n'],
+    ['c','  generating voiceovers…\n'],['ok','  ✓ '],['t','40 / 40 audio files ready\n\n'],
+    ['p','> '],['t','Review the diff for concurrency bugs\n'],
+    ['a','  ! '],['t','MainActor hop missing in ProfileSync.save()\n'],['ok','  ✓ '],['t','fixed & re-tested\n\n'],
+    ['p','> '],['t','Ship it 🦡\n'],['ok','  ✓ '],['t','Archive uploaded to App Store Connect']
+  ];
+  const scriptTr = [["p", "> "], ["t", "SwiftUI ile 3 günlük deneme süreli bir paywall yap\n"], ["c", "  StoreKit ayarları ve tasarım sistemi okunuyor…\n"], ["ok", "  ✓ "], ["t", "PaywallView.swift  +212\n"], ["ok", "  ✓ "], ["t", "SubscriptionStore.swift  +148\n"], ["ok", "  ✓ "], ["t", "12 test başarılı\n\n"], ["p", "> "], ["t", "40 dersi sıcak bir çocuk sesiyle seslendir\n"], ["c", "  seslendirmeler üretiliyor…\n"], ["ok", "  ✓ "], ["t", "40 / 40 ses dosyası hazır\n\n"], ["p", "> "], ["t", "Değişiklikleri eşzamanlılık hatalarına karşı incele\n"], ["a", "  ! "], ["t", "ProfileSync.save() içinde MainActor geçişi eksik\n"], ["ok", "  ✓ "], ["t", "düzeltildi ve yeniden test edildi\n\n"], ["p", "> "], ["t", "Yayınla 🦡\n"], ["ok", "  ✓ "], ["t", "Arşiv App Store Connect'e yüklendi"]];
+  let started = false, termGen = 0;
+  const typeTerm = async () => {
+    if (started) return; started = true;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    for (;;) {
+      term.innerHTML = '';
+      let prev = '';
+      const gen = termGen;
+      run: for (const [cls, txt] of (lang === 'tr' ? scriptTr : scriptEn)) {
+        const span = document.createElement('span'); if (cls !== 't') span.className = cls; term.appendChild(span);
+        const slow = cls === 't' && prev === 'p'; // the "typed" prompts
+        prev = cls;
+        for (const ch of txt) { if (gen !== termGen) break run; span.textContent += ch; await sleep(slow ? 30 : 7); }
+        if (txt.endsWith('\n')) await sleep(260);
+      }
+      if (gen !== termGen) continue;
+      const cur = document.createElement('span'); cur.className = 'cur'; term.appendChild(cur);
+      for (let w = 0; w < 42 && gen === termGen; w++) await sleep(100);
+    }
+  };
+  new IntersectionObserver((es,o) => { if (es[0].isIntersecting) { typeTerm(); o.disconnect(); } }, {threshold:.3}).observe(term);
+
+  /* ---------------- Contact form → opens the visitor's mail app ---------------- */
+  const cform = document.getElementById('cform'), fmsg = document.getElementById('fmsg');
+  cform.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = cform.elements; let ok = true;
+    ['first','last','email'].forEach(n => {
+      const bad = !f[n].value.trim() || (n === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f[n].value.trim()));
+      f[n].closest('.fld').classList.toggle('err', bad); if (bad) ok = false;
+    });
+    cform.querySelector('.consent').classList.toggle('err', !f.consent.checked);
+    if (!f.consent.checked) ok = false;
+    if (!ok) { fmsg.className = 'f-msg bad'; fmsg.textContent = T('_formBad', 'Please fill in the required fields and accept the privacy policy.'); return; }
+    const name = `${f.first.value.trim()} ${f.last.value.trim()}`;
+    const body = [`${T('_name','Name')}: ${name}`, `${T('_email','Email')}: ${f.email.value.trim()}`, `${T('_phone','Phone')}: ${f.phone.value.trim() || '-'}`, '', f.message.value.trim()].join('\n');
+    location.href = `mailto:yarkingazibaba@gmail.com?subject=${encodeURIComponent(T('_subject', 'Project inquiry — ') + name)}&body=${encodeURIComponent(body)}`;
+    fmsg.className = 'f-msg'; fmsg.textContent = T('_formOk', 'Your mail app is opening with the message ready — just hit send. Thank you!');
+  });
+
+  /* ---------------- Language switch ---------------- */
+  const langBtns = [...document.querySelectorAll('.lang button')];
+  const applyLang = (l, first) => {
+    lang = l;
+    document.documentElement.lang = l;
+    i18nEls.forEach(e => { e.innerHTML = l === 'tr' ? (TR[e.dataset.i18n] ?? e.dataset.en) : e.dataset.en; });
+    phEls.forEach(e => { e.placeholder = l === 'tr' ? (TR['ph.' + e.dataset.i18nPh] ?? e.dataset.enPh) : e.dataset.enPh; });
+    document.title = T('_title', enTitle);
+    if (metaDesc) metaDesc.content = T('_desc', enDesc);
+    langBtns.forEach(b => { b.classList.toggle('on', b.dataset.lang === l); b.setAttribute('aria-pressed', b.dataset.lang === l); });
+    renderWork();
+    if (window.BBHeader) BBHeader.setLang(l);
+    fmsg.textContent = ''; fmsg.className = 'f-msg';
+    termGen++;
+    if (!first) { try { localStorage.setItem('bb-lang', l); } catch (e) {} onScroll(); }
+  };
+  langBtns.forEach(b => b.addEventListener('click', () => { if (b.dataset.lang !== lang) applyLang(b.dataset.lang); }));
+  applyLang(lang, true);
+
+  document.getElementById('yr').textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>

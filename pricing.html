@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing — BadgerByte App Studios</title>
+<meta name="description" content="Pricing for websites, e-commerce, mobile apps, custom software, AI automation and SEO & ads at BadgerByte App Studios, İzmir. Answer a few questions and get a tailored quote.">
+<link rel="icon" type="image/png" href="assets/brand/favicon.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/header.css?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#ffffff;--fg:#0c0c10;--muted:#6b6b77;--accent:#6f7dff;--accent-2:#ffb547;--ink:#0c0c10;--mono:'JetBrains Mono',ui-monospace,monospace}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  #rain{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .glow-top{position:fixed;left:0;right:0;top:-120px;height:240px;z-index:0;pointer-events:none;background:radial-gradient(60% 100% at 50% 0%,rgba(111,125,255,.28),transparent 70%)}
+  main,footer{position:relative;z-index:1}
+  section{scroll-margin-top:72px}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;font-weight:600;font-size:14px;transition:transform .2s,background .2s}
+  .pill:hover{transform:translateY(-1px)}
+  .pill.blue{background:var(--accent);color:#fff;box-shadow:0 8px 30px rgba(111,125,255,.35)}
+  .pill.ghost{background:rgba(12,12,16,.08);border:1px solid rgba(12,12,16,.1)}
+
+  /* Hero */
+  .p-hero{max-width:1340px;margin:0 auto;padding:150px 48px 70px;display:grid;grid-template-columns:1.4fr 1fr;gap:28px 60px;align-items:end;border-bottom:1px solid rgba(12,12,16,.08)}
+  .p-hero .eyebrow{grid-column:1/-1}
+  .p-hero h1{font-size:clamp(42px,6vw,92px);line-height:.98;letter-spacing:-.045em;font-weight:700}
+  .p-hero h1 span{color:var(--accent)}
+  .p-hero .side{display:flex;flex-direction:column;gap:22px;align-items:flex-start;padding-bottom:8px}
+  .p-hero .side p{color:#4a4a55;font-size:17px;line-height:1.6}
+
+  /* Packages */
+  .pk-wrap{max-width:1340px;margin:0 auto;padding:70px 48px 40px}
+  .pk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .pk{display:flex;flex-direction:column;border-radius:26px;padding:30px;background:linear-gradient(180deg,#f7f7fb,#fbfbfd);border:1px solid rgba(12,12,16,.08);transition:transform .4s,border-color .4s}
+  .pk:hover{transform:translateY(-4px);border-color:rgba(111,125,255,.45)}
+  .pk .tag{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--accent)}
+  .pk h3{font-size:30px;letter-spacing:-.03em;margin:14px 0 10px;font-weight:600}
+  .pk > p{color:#5a5a66;font-size:15px;line-height:1.55;min-height:3.1em}
+  .pk .start{margin:24px 0 26px;display:flex;justify-content:center;align-items:center;gap:8px;padding:13px;border-radius:14px;background:var(--ink);color:#fff;font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;transition:background .25s,color .25s}
+  .pk .start svg{transition:transform .25s}
+  .pk .start:hover{background:var(--accent);color:#fff}
+  .pk .start:hover svg{transform:translateX(4px)}
+  .pk h4{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:14px}
+  .pk ul{list-style:none;display:grid;gap:11px}
+  .pk li{position:relative;padding-left:22px;font-size:14.5px;color:#3f3f49;line-height:1.5}
+  .pk li::before{content:"";position:absolute;left:2px;top:.58em;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  .notes{max-width:1340px;margin:0 auto;padding:10px 48px 60px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .note{padding:22px 24px;border-radius:20px;border:1px dashed rgba(12,12,16,.12);display:flex;gap:14px;align-items:flex-start}
+  .note b{display:block;font-size:15px;margin-bottom:4px}
+  .note span{color:var(--muted);font-size:14px;line-height:1.5}
+  .note i{font-style:normal;font-size:20px}
+
+  /* Quote wizard */
+  .quote{max-width:1100px;margin:0 auto;padding:60px 48px 110px}
+  .q-head{text-align:center;margin-bottom:38px}
+  .q-head h2{font-size:clamp(36px,4.6vw,68px);letter-spacing:-.04em;font-weight:700;line-height:1;margin-top:14px}
+  .q-head p{color:#55555f;margin-top:16px;font-size:17px}
+  .q-card{background:#fff;color:var(--ink);border-radius:30px;padding:44px clamp(22px,4vw,56px) 40px;border:1px solid #ececf1;box-shadow:0 30px 90px -30px rgba(111,125,255,.35)}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:40px}
+  .stp{padding-top:14px;border-top:2px solid #e3e3ea;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9a9aa6;display:flex;gap:8px;transition:color .3s,border-color .3s}
+  .stp em{font-style:normal;color:#c4c4cf}
+  .stp.on{border-color:var(--accent);color:var(--ink)}
+  .stp.on em{color:var(--accent)}
+  .stp.done{border-color:var(--ink);color:var(--ink)}
+  .pane{display:none;animation:fade .45s ease both}
+  .pane.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .pane h3{font-size:clamp(26px,2.6vw,36px);letter-spacing:-.03em;font-weight:600}
+  .pane .sub{color:#6b6b77;margin:8px 0 28px;font-size:15px}
+  .types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .type{position:relative;border:1.5px solid #e3e3ea;border-radius:18px;padding:20px 20px 20px 52px;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+  .type:hover{border-color:#b9b9c8;transform:translateY(-2px)}
+  .type input{position:absolute;opacity:0;pointer-events:none}
+  .type::before{content:"";position:absolute;left:18px;top:21px;width:20px;height:20px;border-radius:7px;border:1.5px solid #c4c4cf;transition:all .2s}
+  .type:has(input:checked){border-color:var(--accent);background:rgba(111,125,255,.06)}
+  .type:has(input:checked)::before{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center no-repeat;border-color:var(--accent)}
+  .type b{display:block;font-size:16px}
+  .type span{display:block;font-size:13.5px;color:#6b6b77;margin-top:4px;line-height:1.45}
+  .qgroup{padding:22px 0;border-top:1px solid #ececf1}
+  .qgroup:first-of-type{border-top:0;padding-top:4px}
+  .qgroup .gt{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+  .q{margin:14px 0 0}
+  .q > b{display:block;font-size:16px;font-weight:600;margin-bottom:12px}
+  .q > b small{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#9a9aa6;font-weight:500;margin-left:8px;text-transform:uppercase}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{position:relative}
+  .chip input{position:absolute;opacity:0;pointer-events:none}
+  .chip span{display:inline-block;padding:10px 16px;border-radius:999px;border:1.5px solid #e3e3ea;font-size:14px;cursor:pointer;transition:all .2s;user-select:none}
+  .chip span:hover{border-color:#b9b9c8}
+  .chip input:checked + span{background:var(--ink);border-color:var(--ink);color:#fff}
+  .chip input:focus-visible + span,.type:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+  .q.err > b{color:#e5383b}
+  .f-row{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .fld{display:block;margin-bottom:26px}
+  .fld > span{display:block;font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;padding-left:4px}
+  .fld i{color:#e5383b;font-style:normal;margin-left:6px}
+  .fld input,.fld textarea,.fld select{width:100%;border:1.5px solid #e6e6ee;border-radius:16px;padding:15px 18px;font:inherit;font-size:16.5px;color:var(--ink);background-color:#f6f6fa;outline:none;transition:border-color .2s,background-color .2s,box-shadow .2s;resize:vertical}
+  .fld textarea{border-radius:20px}
+  .fld select{appearance:none;-webkit-appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%230c0c10' stroke-width='1.5'/%3E%3C/svg%3E") right 16px center no-repeat #f6f6fa;padding-right:40px;cursor:pointer}
+  .fld input::placeholder,.fld textarea::placeholder{color:#9a9aa4}
+  .fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--accent);background-color:#fff;box-shadow:0 0 0 4px rgba(111,125,255,.15)}
+  .fld.err input,.fld.err textarea{border-color:#e5383b}
+  .phone{display:grid;grid-template-columns:120px 1fr;gap:14px}
+  .consent{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:#4a4a55;margin:4px 0 10px;cursor:pointer}
+  .consent input{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:1.5px solid #c4c4cf;border-radius:7px;flex:none;cursor:pointer;transition:all .2s}
+  .consent input:checked{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center no-repeat;border-color:var(--accent)}
+  .consent a{text-decoration:underline;color:var(--ink)}
+  .consent.err span{color:#e5383b}
+  .summary{border-radius:18px;background:#f4f4f8;padding:20px 22px;margin-bottom:26px;display:grid;gap:8px;font-size:14px}
+  .summary div{display:grid;grid-template-columns:200px 1fr;gap:12px}
+  .summary dt{color:#6b6b77}
+  .summary dd{font-weight:500}
+  .q-nav{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:30px;padding-top:26px;border-top:1px solid #ececf1}
+  .q-msg{font-size:14px;color:#e5383b;flex:1;text-align:center}
+  .q-msg.ok{color:#2f9e5b}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:16px 26px;font-family:var(--mono);font-size:14px;letter-spacing:.1em;text-transform:uppercase;border-radius:14px;transition:background .25s,transform .2s,opacity .2s}
+  .btn.back{border:1.5px solid #e3e3ea}
+  .btn.back:hover{border-color:var(--ink)}
+  .btn.next{background:var(--ink);color:#fff}
+  .btn.next svg{color:var(--accent);transition:transform .25s}
+  .btn.next:hover{background:#1d1d28}
+  .btn.next:hover svg{transform:translateX(4px)}
+  .btn[hidden]{display:none}
+  .done-box{text-align:center;padding:30px 0 10px}
+  .done-box .ic{width:64px;height:64px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;background:rgba(111,125,255,.12);color:var(--accent);font-size:30px}
+
+  /* Footer */
+  footer{border-top:1px solid rgba(12,12,16,.07);padding:44px 48px 40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;color:#6b6b77;font-size:14px}
+  footer a:hover{color:var(--accent)}
+  footer nav{display:flex;gap:22px;flex-wrap:wrap}
+
+  @media (max-width:1000px){
+    .pk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .types{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .notes{grid-template-columns:1fr}
+  }
+  @media (max-width:700px){
+    .p-hero{grid-template-columns:1fr;padding:120px 22px 50px}
+    .pk-wrap,.notes{padding-left:22px;padding-right:22px}
+    .quote{padding:40px 14px 80px}
+    .q-card{border-radius:24px;padding:30px 20px}
+    .pk-grid,.types{grid-template-columns:1fr}
+    .f-row{grid-template-columns:1fr;gap:0}
+    .steps{gap:6px}
+    .stp{font-size:10.5px;flex-direction:column;gap:2px}
+    .summary div{grid-template-columns:1fr;gap:2px}
+    .btn{padding:14px 18px;font-size:13px}
+    footer{padding:34px 22px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-page="pricing">
+<canvas id="rain"></canvas>
+<div class="glow-top"></div>
+<nav id="siteNav"></nav>
+<script src="assets/header.js?v=3"></script>
+
+<main id="top">
+  <section class="p-hero">
+    <span class="eyebrow" data-t="hero.eye"></span>
+    <h1 class="reveal" data-t="hero.h1"></h1>
+    <div class="side reveal">
+      <p data-t="hero.p"></p>
+      <a class="pill blue" href="#quote"><span data-t="hero.cta"></span> <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 11L11 3M11 3H4.5M11 3v6.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+    </div>
+  </section>
+
+  <section class="pk-wrap" id="packages"><div class="pk-grid" id="pkGrid"></div></section>
+  <div class="notes" id="notes"></div>
+
+  <section class="quote" id="quote">
+    <div class="q-head reveal">
+      <span class="eyebrow" data-t="q.eye"></span>
+      <h2 data-t="q.h2"></h2>
+      <p data-t="q.p"></p>
+    </div>
+    <div class="q-card reveal">
+      <div class="steps" id="steps"></div>
+      <form id="qform" novalidate>
+        <div class="pane" data-step="0">
+          <h3 data-t="s1.h"></h3><p class="sub" data-t="s1.sub"></p>
+          <div class="types" id="types"></div>
+        </div>
+        <div class="pane" data-step="1">
+          <h3 data-t="s2.h"></h3><p class="sub" data-t="s2.sub"></p>
+          <div id="scope"></div>
+        </div>
+        <div class="pane" data-step="2">
+          <h3 data-t="s3.h"></h3><p class="sub" data-t="s3.sub"></p>
+          <div class="f-row">
+            <label class="fld"><span><b data-t="f.name"></b><i>*</i></span><input name="name" autocomplete="name"></label>
+            <label class="fld"><span data-t="f.company"></span><input name="company" autocomplete="organization"></label>
+          </div>
+          <div class="f-row">
+            <label class="fld"><span><b data-t="f.email"></b><i>*</i></span><input name="email" type="email" autocomplete="email" data-ph="f.emailPh"></label>
+            <div class="fld"><span><b data-t="f.phone"></b><i>*</i></span>
+              <div class="phone"><select name="cc" aria-label="Country code" id="cc"></select><input name="phone" type="tel" autocomplete="tel-national" placeholder="5xx xxx xx xx"></div>
+            </div>
+          </div>
+          <div class="f-row">
+            <label class="fld"><span data-t="f.source"></span><select name="source" id="source"></select></label>
+            <label class="fld"><span data-t="f.site"></span><input name="website" type="url" placeholder="https://"></label>
+          </div>
+          <label class="consent"><input type="checkbox" name="consent"> <span data-t="f.consent"></span></label>
+        </div>
+        <div class="pane" data-step="3">
+          <h3 data-t="s4.h"></h3><p class="sub" data-t="s4.sub"></p>
+          <label class="fld"><span data-t="f.brief"></span><textarea name="brief" rows="5" data-ph="f.briefPh"></textarea></label>
+          <div class="summary" id="summary"></div>
+        </div>
+        <div class="pane" data-step="4">
+          <div class="done-box"><div class="ic">✓</div><h3 data-t="done.h"></h3><p class="sub" data-t="done.p"></p>
+            <a class="pill blue" href="index.html"><span data-t="done.home"></span></a></div>
+        </div>
+        <div class="q-nav" id="qnav">
+          <button type="button" class="btn back" id="back"><span data-t="nav.back"></span></button>
+          <p class="q-msg" id="qmsg" role="status"></p>
+          <button type="submit" class="btn next" id="next"><span id="nextLabel"></span> <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© <span id="yr"></span> BadgerByte App Studios · <a href="mailto:yarkingazibaba@gmail.com">yarkingazibaba@gmail.com</a> · <a href="tel:+905078160689">+90 507 816 06 89</a></span>
+  <nav><a href="index.html#what-we-do" data-t="ft.svc"></a><a href="index.html#work" data-t="ft.work"></a><a href="index.html#contact" data-t="ft.contact"></a><a href="privacy.html" data-t="ft.privacy"></a></nav>
+</footer>
+
+<script>
+(() => {
+  /* ---------------- Strings ---------------- */
+  const S = {
+    en: {
+      title: 'Pricing — BadgerByte App Studios',
+      'hero.eye': '/Scope/', 'hero.h1': 'No two projects are alike. <span>Neither are their prices.</span>',
+      'hero.p': 'Every quote is built around your goals, scope and timeline — no fixed packages you have to squeeze into. Pick what you need, answer a few short questions and we’ll send a tailored proposal.',
+      'hero.cta': 'Get a quote',
+      included: 'What’s included:', start: 'Start',
+      'q.eye': '/Get a quote/', 'q.h2': 'Tell us about your project.', 'q.p': 'Four quick steps — takes about two minutes.',
+      steps: ['Project', 'Scope', 'Contact', 'Details'],
+      's1.h': 'What would you like us to build?', 's1.sub': 'You can pick more than one.',
+      's2.h': 'Project scale', 's2.sub': 'A few short questions so we can price it accurately.',
+      's3.h': 'How can we reach you?', 's3.sub': 'We’ll prepare your quote and get back to you with these details.',
+      's4.h': 'Anything else we should know?', 's4.sub': 'Add a short brief, check your answers and send.',
+      'f.name': 'Full name', 'f.company': 'Company', 'f.email': 'Email', 'f.emailPh': 'you@company.com', 'f.phone': 'Phone / WhatsApp',
+      'f.source': 'How did you hear about us?', 'f.site': 'Your website',
+      'f.consent': 'I agree to my personal data being processed under the <a href="privacy.html" target="_blank">Privacy Policy</a>.',
+      'f.brief': 'Project brief', 'f.briefPh': 'Goals, must-have features, example apps or sites you like…',
+      'nav.back': 'Back', next: 'Continue', send: 'Send request',
+      'done.h': 'Almost there!', 'done.p': 'Your mail app opened with your request ready — just hit send. We reply within one business day.', 'done.home': 'Back to home',
+      err1: 'Please choose at least one service.', err2: 'Please answer the highlighted questions.', err3: 'Please fill in the required fields and accept the privacy policy.',
+      optional: 'Optional — you can skip',
+      source: ['Select', 'Google', 'Instagram', 'LinkedIn', 'Referral', 'Other'],
+      sum: { svc: 'Services', name: 'Name', company: 'Company', email: 'Email', phone: 'Phone', source: 'Heard about us', website: 'Website', brief: 'Brief' },
+      subject: 'Quote request — ',
+      notes: [['⚡', 'Reply within one business day', 'A clear, itemized proposal — no guesswork.'], ['🧾', 'No hidden costs', 'Scope, timeline and price agreed before work starts.'], ['🦡', 'Milestone payments', 'Pay as the project moves, with a demo at every step.']],
+      ft: { svc: 'Services', work: 'Work', contact: 'Contact', privacy: 'Privacy' }
+    },
+    tr: {
+      title: 'Fiyatlandırma — BadgerByte App Studios',
+      'hero.eye': '/Kapsam/', 'hero.h1': 'Her proje kendine özgü. <span>Fiyatı da öyle.</span>',
+      'hero.p': 'Her teklifi hedeflerinize, kapsamınıza ve zaman planınıza göre hazırlıyoruz — kendinizi sığdırmak zorunda olduğunuz sabit paketler yok. İhtiyacınızı seçin, birkaç kısa soruyu yanıtlayın; size özel teklifimizi gönderelim.',
+      'hero.cta': 'Teklif alın',
+      included: 'Neler dahil:', start: 'Başlayın',
+      'q.eye': '/Teklif al/', 'q.h2': 'Projenizi anlatın.', 'q.p': 'Dört kısa adım — yaklaşık iki dakika sürer.',
+      steps: ['Proje', 'Kapsam', 'İletişim', 'Detay'],
+      's1.h': 'Ne geliştirmemizi istersiniz?', 's1.sub': 'Birden fazla seçebilirsiniz.',
+      's2.h': 'Projenin ölçeği', 's2.sub': 'Doğru fiyatlayabilmemiz için birkaç kısa soru.',
+      's3.h': 'Size nasıl ulaşalım?', 's3.sub': 'Teklifinizi hazırlayıp bu bilgilerle size dönüş yapacağız.',
+      's4.h': 'Eklemek istedikleriniz var mı?', 's4.sub': 'Kısa bir açıklama ekleyin, yanıtlarınızı kontrol edin ve gönderin.',
+      'f.name': 'Ad soyad', 'f.company': 'Şirket', 'f.email': 'E-posta', 'f.emailPh': 'ad@sirketiniz.com', 'f.phone': 'Telefon / WhatsApp',
+      'f.source': 'Bizi nereden duydunuz?', 'f.site': 'Web siteniz',
+      'f.consent': 'Kişisel verilerimin <a href="privacy.html" target="_blank">Gizlilik Politikası</a> kapsamında işlenmesine izin veriyorum.',
+      'f.brief': 'Proje açıklaması', 'f.briefPh': 'Hedefleriniz, olmazsa olmaz özellikler, beğendiğiniz örnek uygulama veya siteler…',
+      'nav.back': 'Geri', next: 'Devam', send: 'Talebi gönder',
+      'done.h': 'Neredeyse tamam!', 'done.p': 'E-posta uygulamanız talebiniz hazır şekilde açıldı — sadece gönderin. Bir iş günü içinde dönüş yapıyoruz.', 'done.home': 'Ana sayfaya dön',
+      err1: 'Lütfen en az bir hizmet seçin.', err2: 'Lütfen işaretli soruları yanıtlayın.', err3: 'Lütfen zorunlu alanları doldurun ve gizlilik politikasını onaylayın.',
+      optional: 'İsteğe bağlı — boş bırakabilirsiniz',
+      source: ['Seçiniz', 'Google', 'Instagram', 'LinkedIn', 'Tavsiye', 'Diğer'],
+      sum: { svc: 'Hizmetler', name: 'Ad soyad', company: 'Şirket', email: 'E-posta', phone: 'Telefon', source: 'Bizi duyduğu yer', website: 'Web sitesi', brief: 'Açıklama' },
+      subject: 'Teklif talebi — ',
+      notes: [['⚡', 'Bir iş günü içinde dönüş', 'Kalem kalem, net bir teklif — tahmin yok.'], ['🧾', 'Gizli maliyet yok', 'Kapsam, süre ve fiyat işe başlamadan netleşir.'], ['🦡', 'Aşamalı ödeme', 'Proje ilerledikçe ödeyin, her aşamada demo görün.']],
+      ft: { svc: 'Hizmetler', work: 'İşlerimiz', contact: 'İletişim', privacy: 'Gizlilik' }
+    }
+  };
+
+  /* ---------------- Packages / services ---------------- */
+  const P = [
+    { id: 'web', en: { tag: '/CORPORATE/', t: 'Website', d: 'Company sites, landing pages and portfolios that load fast and convert.', short: 'Company site, landing page, portfolio',
+        inc: ['Single or multilingual company site', 'Responsive design for every screen', 'Technical SEO foundation', 'Core Web Vitals-grade performance', 'SSL and security setup', 'Analytics & Search Console setup'] },
+      tr: { tag: '/KURUMSAL/', t: 'Web sitesi', d: 'Hızlı açılan ve ziyaretçiyi müşteriye çeviren kurumsal siteler, landing page’ler ve portfolyolar.', short: 'Kurumsal site, landing page, portfolyo',
+        inc: ['Tek veya çok dilli kurumsal site', 'Her ekrana uyumlu (responsive) tasarım', 'Teknik SEO altyapısı', 'Core Web Vitals seviyesinde performans', 'SSL ve güvenlik ayarları', 'Analytics ve Search Console kurulumu'] } },
+    { id: 'shop', en: { tag: '/ONLINE SALES/', t: 'E-commerce', d: 'An end-to-end online store with payments and shipping built in.', short: 'Online sales, payments and shipping',
+        inc: ['WooCommerce or a custom platform', 'Virtual POS & payment integration', 'Shipping and order tracking', 'Marketplace connections', 'Stock & order management', 'Product pages built to convert'] },
+      tr: { tag: '/ONLINE SATIŞ/', t: 'E-ticaret', d: 'Ödeme ve kargo entegrasyonları hazır, uçtan uca bir online mağaza.', short: 'Online satış, ödeme ve kargo',
+        inc: ['WooCommerce ya da özel altyapı', 'Sanal POS ve ödeme entegrasyonu', 'Kargo ve sipariş takibi', 'Pazaryeri entegrasyonları', 'Stok ve sipariş yönetimi', 'Satışa odaklı ürün sayfaları'] } },
+    { id: 'mobile', en: { tag: '/iOS & ANDROID/', t: 'Mobile app', d: 'Native or cross-platform apps, from the team behind apps used by millions.', short: 'iOS and Android',
+        inc: ['iOS and Android', 'Native (Swift / SwiftUI) or cross-platform', 'User accounts & authentication', 'Push notifications', 'Backend & API development', 'App Store & Google Play launch'] },
+      tr: { tag: '/iOS & ANDROID/', t: 'Mobil uygulama', d: 'Milyonlarca kişinin kullandığı uygulamaların ekibinden native veya cross-platform uygulamalar.', short: 'iOS ve Android',
+        inc: ['iOS ve Android', 'Native (Swift / SwiftUI) ya da cross-platform', 'Kullanıcı hesapları ve kimlik doğrulama', 'Push bildirim altyapısı', 'Backend ve API geliştirme', 'App Store ve Google Play yayını'] } },
+    { id: 'custom', en: { tag: '/PANELS & PORTALS/', t: 'Custom software', d: 'Panels, portals and management systems shaped around your processes.', short: 'Panels, portals, workflow systems',
+        inc: ['Needs analysis & process mapping', 'Custom admin panel', 'Roles & permissions', 'Integration with your systems', 'Reporting & exports', 'Maintenance & ongoing development'] },
+      tr: { tag: '/PANEL & PORTAL/', t: 'Özel yazılım', d: 'İş süreçlerinize göre şekillenen paneller, portallar ve yönetim sistemleri.', short: 'Panel, portal, iş akışı sistemleri',
+        inc: ['İhtiyaç analizi ve süreç haritalama', 'Özel yönetim paneli', 'Rol ve yetki yönetimi', 'Mevcut sistemlerinizle entegrasyon', 'Raporlama ve dışa aktarma', 'Bakım ve sürekli geliştirme'] } },
+    { id: 'ai', en: { tag: '/ARTIFICIAL INTELLIGENCE/', t: 'AI & automation', d: 'Speed up your workflows with AI and automation — including monitoring radars like the one we built.', short: 'AI integration, workflow automation',
+        inc: ['LLM integrations (Claude, GPT)', 'n8n & Zapier workflows', 'Webhook & API connections', 'Customer support assistant', 'Document & content automation', 'Process analysis & measurement'] },
+      tr: { tag: '/YAPAY ZEKÂ/', t: 'AI & otomasyon', d: 'İş akışlarınızı yapay zekâ ve otomasyonla hızlandırın — geliştirdiğimiz mevzuat radarı gibi izleme sistemleri dahil.', short: 'Yapay zekâ entegrasyonu, iş akışı otomasyonu',
+        inc: ['LLM entegrasyonları (Claude, GPT)', 'n8n ve Zapier iş akışları', 'Webhook ve API bağlantıları', 'Müşteri destek asistanı', 'Belge ve içerik otomasyonu', 'Süreç analizi ve ölçümleme'] } },
+    { id: 'growth', en: { tag: '/GROWTH/', t: 'SEO & ads', d: 'Measurable growth in search and advertising.', short: 'Search engine optimization, Google Ads',
+        inc: ['Technical SEO audit', 'Content & keyword strategy', 'GEO — visibility in AI search', 'Google Ads & Performance Max', 'Conversion tracking & analytics', 'Monthly performance report'] },
+      tr: { tag: '/BÜYÜME/', t: 'SEO & reklam', d: 'Arama motorlarında ve reklamlarda ölçülebilir büyüme.', short: 'Arama motoru optimizasyonu, Google Ads',
+        inc: ['Teknik SEO denetimi', 'İçerik ve anahtar kelime stratejisi', 'GEO — yapay zekâ aramalarında görünürlük', 'Google Ads ve Performance Max', 'Dönüşüm takibi ve analitik', 'Aylık performans raporu'] } }
+  ];
+
+  /* ---------------- Scope questions (per service) ---------------- */
+  const Q = {
+    web: [
+      { id: 'pages', en: ['How many pages are you thinking of?', ['1–5 pages', '6–15 pages', '16+ pages', 'Not sure yet']], tr: ['Sitenizde kaç sayfa olacak?', ['1–5 sayfa', '6–15 sayfa', '16+ sayfa', 'Henüz belli değil']] },
+      { id: 'langs', en: ['How many languages?', ['One', 'Two', 'Three or more']], tr: ['Site kaç dilli olacak?', ['Tek dil', 'İki dil', 'Üç ve daha fazla']] },
+      { id: 'content', en: ['Is your content (text & images) ready?', ['Yes, we’ll provide it', 'Partly', 'We need you to create it']], tr: ['Metin ve görselleriniz hazır mı?', ['Evet, biz sağlayacağız', 'Kısmen', 'Sizin hazırlamanızı istiyoruz']] }
+    ],
+    shop: [
+      { id: 'products', en: ['Roughly how many products?', ['Up to 50', '50–500', '500+', 'Not sure yet']], tr: ['Yaklaşık kaç ürününüz olacak?', ['50’ye kadar', '50–500', '500’den fazla', 'Henüz belli değil']] },
+      { id: 'platform', en: ['Do you have a platform today?', ['None, starting fresh', 'WooCommerce', 'Shopify', 'İkas, Ticimax etc.', 'Another system']], tr: ['Şu anda kullandığınız bir altyapı var mı?', ['Yok, sıfırdan başlıyoruz', 'WooCommerce', 'Shopify', 'İkas, Ticimax vb.', 'Farklı bir sistem']] },
+      { id: 'integrations', multi: true, en: ['Which integrations do you need?', ['Virtual POS / payments', 'Shipping', 'ERP / accounting', 'Marketplaces (Trendyol, Hepsiburada)']], tr: ['Hangi entegrasyonlara ihtiyacınız var?', ['Sanal POS / ödeme', 'Kargo', 'ERP / muhasebe', 'Pazaryerleri (Trendyol, Hepsiburada)']] }
+    ],
+    mobile: [
+      { id: 'platforms', multi: true, en: ['Which platforms?', ['iOS', 'Android']], tr: ['Hangi platformlarda yayınlanacak?', ['iOS', 'Android']] },
+      { id: 'login', en: ['Will users sign in?', ['No', 'Yes', 'Yes, with in-app payments']], tr: ['Kullanıcı girişi olacak mı?', ['Hayır', 'Evet', 'Evet, uygulama içi ödemeyle birlikte']] },
+      { id: 'backend', en: ['Is the backend ready?', ['Yes, our API is ready', 'It needs to be built from scratch', 'Not sure']], tr: ['Backend (sunucu tarafı) hazır mı?', ['Evet, API’miz hazır', 'Sıfırdan kurulması gerekiyor', 'Emin değilim']] }
+    ],
+    custom: [
+      { id: 'users', en: ['How many people will use it?', ['Up to 10', '10–100', '100+', 'Not sure yet']], tr: ['Sistemi kaç kişi kullanacak?', ['10’a kadar', '10–100', '100’den fazla', 'Henüz belli değil']] },
+      { id: 'systems', en: ['Will it connect to your existing systems?', ['No, standalone', 'With 1–2 systems', 'With several systems']], tr: ['Mevcut sistemlerinizle entegre olacak mı?', ['Hayır, bağımsız çalışacak', '1–2 sistemle', 'Birçok sistemle']] }
+    ],
+    ai: [
+      { id: 'goal', en: ['What’s your main goal?', ['Customer support / chat assistant', 'Workflow automation', 'Content generation', 'Data analysis / reporting']], tr: ['Öncelikli hedefiniz ne?', ['Müşteri desteği / sohbet asistanı', 'İş akışı otomasyonu', 'İçerik üretimi', 'Veri analizi / raporlama']] },
+      { id: 'flows', en: ['How many workflows will be automated?', ['A single process', 'A few processes', 'Department-wide']], tr: ['Kaç süreç otomatikleşecek?', ['Tek bir süreç', 'Birkaç süreç', 'Departman genelinde']] }
+    ],
+    growth: [
+      { id: 'live', en: ['Do you have a live website?', ['Yes', 'No, we need one first']], tr: ['Yayında bir web siteniz var mı?', ['Evet', 'Hayır, önce site gerekiyor']] },
+      { id: 'adbudget', en: ['Monthly ad budget?', ['Under ₺20,000', '₺20,000–75,000', 'Over ₺75,000', 'Undecided']], tr: ['Aylık reklam bütçeniz ne kadar?', ['20.000₺ altı', '20.000–75.000₺', '75.000₺ üzeri', 'Henüz karar vermedim']] }
+    ],
+    common: [
+      { id: 'start', en: ['When would you like to start?', ['Right away', 'Within a month', 'In 1–3 months', 'Just researching']], tr: ['Ne zaman başlamak istersiniz?', ['Hemen', '1 ay içinde', '1–3 ay içinde', 'Şimdilik araştırıyorum']] },
+      { id: 'budget', optional: true, en: ['Budget range', ['Under ₺50,000', '₺50,000–150,000', '₺150,000–400,000', 'Over ₺400,000', 'Undecided']], tr: ['Bütçe aralığınız', ['50.000₺ altı', '50.000–150.000₺', '150.000–400.000₺', '400.000₺ üzeri', 'Henüz karar vermedim']] }
+    ]
+  };
+  const CC = ['+90 TR', '+49 DE', '+1 US/CA', '+44 UK', '+31 NL', '+971 AE', '+966 SA', '+974 QA', '+965 KW', '+33 FR', '+39 IT', '+34 ES', '+41 CH', '+43 AT', '+46 SE', '+32 BE', '+357 CY', '+30 GR', '+994 AZ', '+7 RU/KZ', '+61 AU'];
+
+  /* ---------------- State & helpers ---------------- */
+  const qs = new URLSearchParams(location.search).get('lang');
+  let lang = (qs === 'tr' || qs === 'en') ? qs : (localStorage.getItem('bb-lang') || ((navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en'));
+  const t = k => S[lang][k];
+  const form = document.getElementById('qform');
+  const answers = {};        // qid -> value or [values]
+  let step = 0;
+  const arrow = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const selectedTypes = () => [...form.querySelectorAll('input[name="type"]:checked')].map(i => i.value);
+
+  /* ---------------- Rendering ---------------- */
+  const renderStatic = () => {
+    document.documentElement.lang = lang;
+    document.title = t('title');
+    document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = t(e.dataset.t); });
+    document.querySelectorAll('[data-ph]').forEach(e => { e.placeholder = t(e.dataset.ph); });
+    document.querySelectorAll('footer [data-t^="ft."]').forEach(e => { e.textContent = S[lang].ft[e.dataset.t.slice(3)]; });
+    document.querySelectorAll('.lang button').forEach(b => { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
+    if (window.BBHeader) BBHeader.setLang(lang);
+  };
+  const renderPackages = () => {
+    document.getElementById('pkGrid').innerHTML = P.map((p, i) => { const c = p[lang]; return `
+      <article class="pk reveal in" style="transition-delay:${i * .05}s">
+        <span class="tag">${c.tag}</span><h3>${c.t}</h3><p>${c.d}</p>
+        <a class="start" href="#quote" data-type="${p.id}">${t('start')} ${arrow}</a>
+        <h4>${t('included')}</h4><ul>${c.inc.map(x => `<li>${x}</li>`).join('')}</ul>
+      </article>`; }).join('');
+    document.getElementById('notes').innerHTML = S[lang].notes.map(([i, b, s]) => `<div class="note"><i>${i}</i><div><b>${b}</b><span>${s}</span></div></div>`).join('');
+  };
+  const renderTypes = () => {
+    const sel = new Set(selectedTypes());
+    document.getElementById('types').innerHTML = P.map(p => `
+      <label class="type"><input type="checkbox" name="type" value="${p.id}" ${sel.has(p.id) ? 'checked' : ''}><b>${p[lang].t}</b><span>${p[lang].short}</span></label>`).join('');
+  };
+  const qHTML = q => {
+    const [label, opts] = q[lang];
+    const cur = answers[q.id];
+    return `<div class="q" data-q="${q.id}"><b>${label}${q.optional ? `<small>${t('optional')}</small>` : ''}${q.multi ? '' : ''}</b><div class="chips">${opts.map((o, i) => {
+      const on = q.multi ? (cur || []).includes(i) : cur === i;
+      return `<label class="chip"><input type="${q.multi ? 'checkbox' : 'radio'}" name="q_${q.id}" value="${i}" ${on ? 'checked' : ''}><span>${o}</span></label>`; }).join('')}</div></div>`;
+  };
+  const renderScope = () => {
+    const types = selectedTypes();
+    const groups = types.map(id => ({ title: P.find(p => p.id === id)[lang].t, qs: Q[id] }));
+    groups.push({ title: lang === 'tr' ? 'Zamanlama ve bütçe' : 'Timing & budget', qs: Q.common });
+    document.getElementById('scope').innerHTML = groups.map(g => `<div class="qgroup"><div class="gt">${g.title}</div>${g.qs.map(qHTML).join('')}</div>`).join('');
+  };
+  const renderSteps = () => {
+    document.getElementById('steps').innerHTML = S[lang].steps.map((s, i) =>
+      `<div class="stp ${i === step ? 'on' : ''} ${i < step ? 'done' : ''}"><em>0${i + 1}</em>${s}</div>`).join('');
+    form.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', +p.dataset.step === step));
+    document.getElementById('back').hidden = step === 0 || step === 4;
+    document.getElementById('next').hidden = step === 4;
+    document.getElementById('nextLabel').textContent = step === 3 ? t('send') : t('next');
+    document.getElementById('steps').style.visibility = step === 4 ? 'hidden' : '';
+  };
+  const renderSelects = () => {
+    const cc = document.getElementById('cc'), src = document.getElementById('source');
+    const ccv = cc.value, srcv = src.selectedIndex;
+    cc.innerHTML = CC.map(c => `<option>${c}</option>`).join(''); if (ccv) cc.value = ccv;
+    src.innerHTML = S[lang].source.map((s, i) => `<option value="${i ? s : ''}">${s}</option>`).join(''); src.selectedIndex = Math.max(0, srcv);
+  };
+  const allQs = () => [...selectedTypes().flatMap(id => Q[id]), ...Q.common];
+  const optText = (q, v) => Array.isArray(v) ? v.map(i => q[lang][1][i]).join(', ') : q[lang][1][v];
+  const contact = () => { const f = form.elements; return { name: f.name.value.trim(), company: f.company.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim() ? `${f.cc.value.split(' ')[0]} ${f.phone.value.trim()}` : '', source: f.source.value, website: f.website.value.trim(), brief: f.brief.value.trim() }; };
+  const renderSummary = () => {
+    const c = contact(), L = S[lang].sum;
+    const rows = [[L.svc, selectedTypes().map(id => P.find(p => p.id === id)[lang].t).join(', ')]];
+    allQs().forEach(q => { const v = answers[q.id]; if (v !== undefined && !(Array.isArray(v) && !v.length)) rows.push([q[lang][0], optText(q, v)]); });
+    rows.push([L.name, c.name], [L.email, c.email], [L.phone, c.phone]);
+    if (c.company) rows.push([L.company, c.company]);
+    if (c.website) rows.push([L.website, c.website]);
+    if (c.source) rows.push([L.source, c.source]);
+    document.getElementById('summary').innerHTML = rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+    return rows;
+  };
+  const renderAll = () => { renderStatic(); renderPackages(); renderTypes(); if (step >= 1) renderScope(); renderSelects(); renderSteps(); if (step === 3) renderSummary(); msg(''); };
+
+  /* ---------------- Interaction ---------------- */
+  const msg = (text, ok) => { const m = document.getElementById('qmsg'); m.textContent = text; m.className = 'q-msg' + (ok ? ' ok' : ''); };
+  form.addEventListener('change', e => {
+    const n = e.target.name || '';
+    if (n.startsWith('q_')) {
+      const id = n.slice(2), q = allQs().find(x => x.id === id);
+      answers[id] = q.multi ? [...form.querySelectorAll(`input[name="${n}"]:checked`)].map(i => +i.value) : +e.target.value;
+      e.target.closest('.q').classList.remove('err');
+    }
+    msg('');
+  });
+  const validate = () => {
+    if (step === 0) { if (!selectedTypes().length) { msg(t('err1')); return false; } return true; }
+    if (step === 1) {
+      let ok = true;
+      allQs().forEach(q => {
+        const v = answers[q.id], miss = !q.optional && (v === undefined || (Array.isArray(v) && !v.length));
+        const el = form.querySelector(`.q[data-q="${q.id}"]`); if (el) el.classList.toggle('err', miss); if (miss) ok = false;
+      });
+      if (!ok) { msg(t('err2')); const first = form.querySelector('.q.err'); if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      return ok;
+    }
+    if (step === 2) {
+      const f = form.elements; let ok = true;
+      [['name', v => v], ['email', v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)], ['phone', v => v.replace(/\D/g, '').length >= 7]].forEach(([n, test]) => {
+        const bad = !test(f[n].value.trim()); f[n].closest('.fld').classList.toggle('err', bad); if (bad) ok = false;
+      });
+      form.querySelector('.consent').classList.toggle('err', !f.consent.checked); if (!f.consent.checked) ok = false;
+      if (!ok) msg(t('err3'));
+      return ok;
+    }
+    return true;
+  };
+  const go = n => {
+    step = n;
+    if (step === 1) renderScope();
+    if (step === 3) renderSummary();
+    renderSteps(); msg('');
+    document.getElementById('quote').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!validate()) return;
+    if (step < 3) return go(step + 1);
+    // Send: open the visitor's mail app with the full request
+    const rows = renderSummary(), c = contact();
+    const body = rows.map(([k, v]) => `${k}: ${v}`).join('\n') + (c.brief ? `\n\n${S[lang].sum.brief}:\n${c.brief}` : '');
+    location.href = `mailto:yarkingazibaba@gmail.com?subject=${encodeURIComponent(t('subject') + (c.company || c.name))}&body=${encodeURIComponent(body)}`;
+    go(4);
+  });
+  document.getElementById('back').addEventListener('click', () => go(Math.max(0, step - 1)));
+  document.getElementById('pkGrid').addEventListener('click', e => {
+    const a = e.target.closest('.start'); if (!a) return;
+    const box = form.querySelector(`input[name="type"][value="${a.dataset.type}"]`); if (box) box.checked = true;
+    if (step !== 0 && step !== 4) return;
+    step = 0; renderSteps(); msg('');
+  });
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.lang === lang) return;
+    lang = b.dataset.lang; try { localStorage.setItem('bb-lang', lang); } catch (e) {}
+    renderAll();
+  }));
+
+  /* Reveal + rain */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  const cv = document.getElementById('rain'), ctx = cv.getContext('2d'); let W, H, drops = [];
+  const nd = any => ({ x: Math.random() * W, y: any ? Math.random() * H : -40, l: (20 + Math.random() * 60) * devicePixelRatio, v: (.6 + Math.random() * 1.6) * devicePixelRatio, a: .05 + Math.random() * .2 });
+  const rs = () => { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; drops = Array.from({ length: Math.round(innerWidth / 16) }, () => nd(true)); };
+  const tick = () => { ctx.clearRect(0, 0, W, H); for (const d of drops) { const g = ctx.createLinearGradient(d.x, d.y, d.x, d.y + d.l); g.addColorStop(0, 'rgba(111,125,255,0)'); g.addColorStop(1, `rgba(111,125,255,${d.a})`); ctx.fillStyle = g; ctx.fillRect(d.x, d.y, devicePixelRatio, d.l); d.y += d.v; if (d.y > H) Object.assign(d, nd(false)); } requestAnimationFrame(tick); };
+  addEventListener('resize', rs); rs(); tick();
+
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  renderAll();
+})();
+</script>
+</body>
+</html>

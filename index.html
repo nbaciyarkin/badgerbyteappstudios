@@ -101,14 +101,14 @@
 
   /* ---------- Slogan (sticky) ---------- */
   .slogan{height:280vh}
-  .slogan .stick{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center;padding:0 48px}
+  .slogan .stick{position:sticky;top:0;height:100vh;overflow:visible;display:flex;align-items:center;padding:0 48px}
   .slogan h2{font-size:clamp(44px,6.4vw,96px);line-height:1;letter-spacing:-.045em;font-weight:700;position:relative;z-index:2}
   @media (min-width:900px){.slogan h2{max-width:min(52vw,760px)}}
   .slogan h2 span{display:block;color:var(--dim);transition:color .4s}
   .slogan h2 span.on{color:var(--fg)}
   .slogan h2 span.on.hl{color:var(--accent)}
   .flyer{position:absolute;left:0;top:0;width:clamp(54px,6vw,86px);z-index:1;will-change:transform}
-  .fly-layer{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+  .fly-layer{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:visible}
   .fly-layer .flyer{opacity:0}
   .wall .tile.live{transition:opacity .25s}
   .wall .tile .app{transition:box-shadow .3s}
@@ -797,7 +797,7 @@
 
   /* Slogan flyers: scattered → cluster on the right */
   const sloganSec = document.getElementById('slogan'), sloganStick = document.getElementById('sloganStick');
-  const flyLayer = document.createElement('div'); flyLayer.className = 'fly-layer'; document.body.appendChild(flyLayer);
+  const flyLayer = document.createElement('div'); flyLayer.className = 'fly-layer'; sloganStick.appendChild(flyLayer);
   const targets = [ // grid cells (col,row) relative to cluster origin
     // a pixel "B": 4 columns × 5 rows
     // the two bowls sit inward (2.5) so they tuck under the top/middle/bottom bars
@@ -826,9 +826,9 @@
     flyLayer.innerHTML = '';
     flyers = chosen.map((t, i) => {
       const el = document.createElement('div'); el.className = 'flyer'; el.innerHTML = t.el.innerHTML; flyLayer.appendChild(el);
-      return {el, tile: t, t: targets[i], rot: (i % 2 ? 1 : -1) * (6 + (i * 7) % 14)};
+      return {el, tile: t, t: targets[i], rot: (i % 2 ? 1 : -1) * (6 + (i * 7) % 14), x:0, y:0, s:1, r:0};
     });
-    onScroll();
+    flyState = null; onScroll();
   };
   const sloganLines = [...sloganSec.querySelectorAll('h2 span')];
 
@@ -846,34 +846,44 @@
 
   const navEl = document.querySelector('nav');
   const easeIO = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
-  let gpTarget = 0, gpCur = 0, flyRaf = 0, flyGeo = null, flyLast = 0;
-  const renderFlyers = () => {
-    if (!flyGeo) return;
-    const {mobile, size, step, ox, oy} = flyGeo;
-    const stickTop = sloganStick.getBoundingClientRect().top;
-    flyers.forEach((f,i) => {
-      const k = Math.min(1, Math.max(0, (gpCur - .03 - i*.018) / .66)), t = easeIO(k);
-      const T = f.tile, sc0 = T.w / size;
-      const sx = T.cx - T.w/2, sy = T.cy - T.w/2 - scrollY;            // where the tile sits on the wall now
-      const tx2 = ox + f.t[0]*step, ty2 = stickTop + oy + f.t[1]*step;  // its cell in the "B"
-      const arc = Math.sin(t * Math.PI) * (mobile ? 26 : 60) * (i % 2 ? 1 : -1);
-      const x = lerp(sx, tx2, t) + arc * .5, y = lerp(sy, ty2, t) - Math.abs(arc) * .6;
-      const fade = Math.min(1, k / .06);                                // crossfade off the wall, no pop
-      T.gone = k > 0; T.el.style.opacity = k > 0 ? 1 - fade : '';
-      f.el.style.opacity = k > 0 ? fade : 0;
-      const rot = f.rot * .6 * Math.sin(t * Math.PI);
-      f.el.style.transform = `translate3d(${x}px,${y}px,0) rotate(${rot}deg) scale(${lerp(sc0,1,t)})`;
+  // Time-based flight: scrolling past the first screen sends the wall tiles into the "B";
+  // scrolling back to the top sends them home. Flyers sit inside the sticky stage, so they
+  // move with the page natively and never lag behind the scroll.
+  let flyState = null, flyGeo = null, flyAnim = 0;
+  const stageRect = () => sloganStick.getBoundingClientRect();
+  const tilePose = f => {                       // the tile's on-screen box, relative to the stage
+    const r = f.tile.el.getBoundingClientRect(), st = stageRect(), size = f.el.offsetWidth || 70;
+    return {x: r.left - st.left, y: r.top - st.top, s: r.width / size, r: 0};
+  };
+  const bPose = f => ({x: flyGeo.ox + f.t[0]*flyGeo.step, y: flyGeo.oy + f.t[1]*flyGeo.step, s: 1, r: 0});
+  const place = (f, p) => { f.x = p.x; f.y = p.y; f.s = p.s; f.r = p.r;
+    f.el.style.transform = `translate3d(${p.x}px,${p.y}px,0) rotate(${p.r}deg) scale(${p.s})`; };
+  const setTile = (f, shown) => { f.tile.gone = !shown; f.tile.el.style.opacity = shown ? '' : 0;
+    if (!shown) f.el.style.opacity = 1; else setTimeout(() => { if (flyState === 'out') f.el.style.opacity = 0; }, 260); };
+  const flyTo = (state, instant) => {
+    if (!flyers.length || !flyGeo || state === flyState) return;
+    flyState = state; cancelAnimationFrame(flyAnim);
+    const plan = flyers.map((f, i) => {
+      const from = f.el.style.opacity === '1' ? {x:f.x, y:f.y, s:f.s, r:f.r} : tilePose(f);
+      setTile(f, false);
+      return {f, from, delay: (state === 'in' ? i : flyers.length - 1 - i) * 38, dir: i % 2 ? 1 : -1};
     });
+    const DUR = 1050, t0 = performance.now();
+    const step = now => {
+      let done = true;
+      plan.forEach(p => {
+        const to = state === 'in' ? bPose(p.f) : tilePose(p.f);
+        const k = Math.min(1, Math.max(0, (instant ? DUR : now - t0 - p.delay) / DUR)), t = easeIO(k);
+        if (k < 1) done = false;
+        const arc = Math.sin(t * Math.PI) * (innerWidth < 900 ? 24 : 54);
+        place(p.f, {x: lerp(p.from.x, to.x, t) + arc * .35 * p.dir, y: lerp(p.from.y, to.y, t) - arc,
+                    s: lerp(p.from.s, to.s, t), r: Math.sin(t * Math.PI) * p.f.rot * .5});
+      });
+      if (!done) flyAnim = requestAnimationFrame(step);
+      else { flyAnim = 0; if (state === 'out') flyers.forEach(f => setTile(f, true)); }
+    };
+    instant ? step(t0) : (flyAnim = requestAnimationFrame(step));
   };
-  const flyStep = now => {
-    const dt = Math.min(64, flyLast ? now - flyLast : 16); flyLast = now;
-    const a = 1 - Math.exp(-dt / 90);                                   // ~90ms time constant, frame-rate independent
-    gpCur += (gpTarget - gpCur) * a;
-    if (Math.abs(gpTarget - gpCur) < .0004) gpCur = gpTarget;
-    renderFlyers();
-    if (gpCur !== gpTarget) flyRaf = requestAnimationFrame(flyStep); else { flyRaf = 0; flyLast = 0; }
-  };
-  addEventListener('scroll', () => { if (!flyRaf) renderFlyers(); }, {passive:true});
   const onScroll = () => {
     navEl.classList.toggle('solid', scrollY > 40);
     // hero blur as it leaves
@@ -892,11 +902,12 @@
     const ox = mobile ? (innerWidth - bw) / 2 : innerWidth*.56 + (innerWidth*.44 - bw) / 2 - 20;
     const textBottom = sloganStick.querySelector('h2').getBoundingClientRect().bottom - sloganStick.getBoundingClientRect().top;
     const oy = mobile ? textBottom + Math.max(16, (innerHeight - textBottom - bh) / 2) : (innerHeight - bh) / 2;
-    const stickTop = sloganStick.getBoundingClientRect().top;
-    const span = sloganSec.offsetTop + (sloganSec.offsetHeight - innerHeight) * .55;
-    gpTarget = live ? scrollY / span : 0;
-    if (!flyRaf) flyRaf = requestAnimationFrame(flyStep);
-    flyGeo = {mobile, size, step, ox, oy};
+    const stLeft = stageRect().left;
+    flyGeo = {mobile, size, step, ox: ox - stLeft, oy};
+    if (live && flyers.length) {
+      const want = scrollY > innerHeight * .18 ? 'in' : (scrollY < innerHeight * .08 ? 'out' : flyState || 'out');
+      if (flyState === null) flyTo(want, true); else if (want !== flyState) flyTo(want, false);
+    }
 
     // counter
     const cp = progress(countSec);
